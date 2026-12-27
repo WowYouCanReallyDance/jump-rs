@@ -3,6 +3,7 @@ mod commands;
 mod config;
 mod error;
 mod fuzzy;
+mod i18n;
 mod output;
 mod paths;
 mod shell;
@@ -10,16 +11,17 @@ mod store;
 
 use std::path::Path;
 
-use clap::{CommandFactory, Parser};
+use clap::FromArgMatches;
 
 use cli::{Cli, Command};
 use error::{AppError, AppResult};
 
 #[tokio::main]
 async fn main() {
-    let cli = Cli::parse();
+    let matches = cli::localized_command().get_matches();
+    let cli = Cli::from_arg_matches(&matches).unwrap_or_else(|err| err.exit());
     if let Err(err) = run(cli).await {
-        eprintln!("error: {err}");
+        eprintln!("{} {err}", i18n::t("error.prefix"));
         std::process::exit(1);
     }
 }
@@ -47,8 +49,8 @@ async fn run(cli: Cli) -> AppResult<()> {
     }
 
     if let Some(mut args) = cli.mark {
-        let path = args.pop().expect("--mark 需要 TAG 与 PATH 两个参数");
-        let tag = args.pop().expect("--mark 需要 TAG 与 PATH 两个参数");
+        let path = args.pop().expect(i18n::t("main.mark_args"));
+        let tag = args.pop().expect(i18n::t("main.mark_args"));
         return commands::mark::run(&tag, Path::new(&path), &mut store, &cfg).await;
     }
 
@@ -57,7 +59,7 @@ async fn run(cli: Cli) -> AppResult<()> {
             .await;
     }
 
-    let mut cmd = Cli::command();
+    let mut cmd = cli::localized_command();
     cmd.print_help().map_err(AppError::Io)?;
     println!();
     Ok(())

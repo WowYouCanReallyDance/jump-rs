@@ -106,7 +106,7 @@ impl Store {
         Some(path)
     }
 
-    /// tag 下按热度降序（热度相同按插入序）的条目，编号与 `resolve_nth` 一致。
+    /// tag 下按热度降序的全部路径（补全展示用）。
     pub fn entries_of(&self, tag: &str) -> Vec<&Entry> {
         let Some(entries) = self.tags.get(tag) else {
             return Vec::new();
@@ -114,14 +114,6 @@ impl Store {
         Self::heat_order(entries)
             .into_iter()
             .map(|i| &entries[i])
-            .collect()
-    }
-
-    /// tag 下按热度降序的全部路径（补全展示用）。
-    pub fn paths_of(&self, tag: &str) -> Vec<String> {
-        self.entries_of(tag)
-            .into_iter()
-            .map(|e| e.path.clone())
             .collect()
     }
 
@@ -210,12 +202,17 @@ mod tests {
     }
 
     #[test]
-    fn paths_of_sorted_by_heat_desc() {
+    fn entries_of_sorted_by_heat_desc() {
         let mut s = Store::default();
         s.mark("hack", "/a");
         s.mark("hack", "/b");
         s.tags.get_mut("hack").unwrap()[1].heat = 3;
-        assert_eq!(s.paths_of("hack"), vec!["/b".to_owned(), "/a".to_owned()]);
+        let paths: Vec<String> = s
+            .entries_of("hack")
+            .into_iter()
+            .map(|e| e.path.clone())
+            .collect();
+        assert_eq!(paths, vec!["/b".to_owned(), "/a".to_owned()]);
     }
 
     #[test]

@@ -1,11 +1,12 @@
 use crate::error::AppResult;
+use crate::i18n;
 use crate::output::print_table;
 use crate::store::Store;
 
 pub fn run(store: &Store) -> AppResult<()> {
     let rows = store.rows();
     if rows.is_empty() {
-        println!("（暂无标记，可用 `jump -m <tag> <path>` 添加）");
+        println!("{}", i18n::t("list.empty"));
         return Ok(());
     }
 
@@ -13,6 +14,11 @@ pub fn run(store: &Store) -> AppResult<()> {
         .into_iter()
         .map(|(tag, path, heat)| vec![tag, path, heat.to_string()])
         .collect();
-    print_table(&["TAG", "PATH", "HEAT"], rows);
+    let headers = [
+        i18n::t("list.header.tag"),
+        i18n::t("list.header.path"),
+        i18n::t("list.header.heat"),
+    ];
+    print_table(&headers, rows);
     Ok(())
 }

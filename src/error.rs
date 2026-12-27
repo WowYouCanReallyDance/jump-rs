@@ -1,5 +1,7 @@
 use thiserror::Error;
 
+use crate::i18n;
+
 #[derive(Debug, Error)]
 pub enum AppError {
     #[error(transparent)]
@@ -11,10 +13,10 @@ pub enum AppError {
     #[error("{0}")]
     Config(String),
 
-    #[error("无法确定用户主目录，请设置 HOME 或 JUMP_HOME")]
+    #[error("{}", i18n::t("error.no_home"))]
     NoHomeDir,
 
-    #[error("路径包含非法字符（非 UTF-8）：{0}")]
+    #[error("{0}")]
     InvalidPath(String),
 
     #[error("{0}")]
@@ -29,6 +31,10 @@ pub type AppResult<T> = Result<T, AppError>;
 impl AppError {
     pub fn invalid_args(msg: impl Into<String>) -> Self {
         Self::InvalidArgs(msg.into())
+    }
+
+    pub fn invalid_path(path: &str) -> Self {
+        Self::InvalidPath(i18n::tf("error.invalid_path", &[("path", path)]))
     }
 
     pub fn not_found(msg: impl Into<String>) -> Self {

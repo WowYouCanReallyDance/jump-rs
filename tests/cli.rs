@@ -10,6 +10,53 @@ fn jump(home: &Path) -> Command {
 }
 
 #[test]
+fn cli_output_respects_locale() {
+    let tmp = tempfile::tempdir().unwrap();
+
+    let en_help = jump(tmp.path())
+        .env("LC_ALL", "en_US.UTF-8")
+        .arg("--help")
+        .output()
+        .unwrap();
+    assert!(String::from_utf8_lossy(&en_help.stdout).contains("Mark a directory with a tag"));
+
+    let zh_help = jump(tmp.path())
+        .env("LC_ALL", "zh_CN.UTF-8")
+        .arg("--help")
+        .output()
+        .unwrap();
+    assert!(String::from_utf8_lossy(&zh_help.stdout).contains("用 tag 标记目录"));
+
+    let ja_help = jump(tmp.path())
+        .env("LC_ALL", "ja_JP.UTF-8")
+        .arg("--help")
+        .output()
+        .unwrap();
+    assert!(String::from_utf8_lossy(&ja_help.stdout).contains("ニーモニックタグ"));
+
+    let fr_help = jump(tmp.path())
+        .env("LC_ALL", "fr_FR.UTF-8")
+        .arg("--help")
+        .output()
+        .unwrap();
+    assert!(String::from_utf8_lossy(&fr_help.stdout).contains("Marquer un répertoire"));
+
+    let en_list = jump(tmp.path())
+        .env("LC_ALL", "en_US.UTF-8")
+        .arg("--list")
+        .output()
+        .unwrap();
+    assert!(String::from_utf8_lossy(&en_list.stdout).contains("no tags yet"));
+
+    let zh_list = jump(tmp.path())
+        .env("LC_ALL", "zh_CN.UTF-8")
+        .arg("--list")
+        .output()
+        .unwrap();
+    assert!(String::from_utf8_lossy(&zh_list.stdout).contains("暂无标记"));
+}
+
+#[test]
 fn mark_list_print_roundtrip() {
     let tmp = tempfile::tempdir().unwrap();
     let target = tmp.path().join("target");

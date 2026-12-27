@@ -1,5 +1,6 @@
 use crate::config::Config;
 use crate::error::{AppError, AppResult};
+use crate::i18n;
 use crate::store::{self, Store};
 
 pub async fn run(
@@ -20,28 +21,36 @@ pub async fn run(
         } else {
             let (sel_tag, sel_nth) = store::split_tag_selector(sel);
             if sel_tag != tag {
-                return Err(AppError::invalid_args(format!(
-                    "无法识别的路径选择 `{sel}`：与 tag `{tag}` 不匹配"
+                return Err(AppError::invalid_args(i18n::tf(
+                    "jump.error.selector_mismatch",
+                    &[("sel", sel), ("tag", tag.as_str())],
                 )));
             }
             sel_nth
         };
         match n {
             Some(n) => nth = Some(n),
-            _ => return Err(AppError::invalid_args(format!("无法识别的路径选择：{sel}"))),
+            _ => {
+                return Err(AppError::invalid_args(i18n::tf(
+                    "jump.error.invalid_selector",
+                    &[("sel", sel)],
+                )));
+            }
         }
     }
 
     let path = match nth {
-        Some(n) => store.resolve_nth(&tag, n).ok_or_else(|| {
-            AppError::not_found(format!(
-                "tag `{tag}` 没有编号 {n} 的路径，可用 `jump --list` 查看已标记的 tag"
-            ))
-        })?,
+        Some(n) => {
+            let n_text = n.to_string();
+            store.resolve_nth(&tag, n).ok_or_else(|| {
+                AppError::not_found(i18n::tf(
+                    "jump.error.no_index",
+                    &[("tag", tag.as_str()), ("n", n_text.as_str())],
+                ))
+            })?
+        }
         None => store.resolve(&tag).ok_or_else(|| {
-            AppError::not_found(format!(
-                "未找到 tag `{tag}`，可用 `jump --list` 查看已标记的 tag"
-            ))
+            AppError::not_found(i18n::tf("jump.error.not_found", &[("tag", tag.as_str())]))
         })?,
     };
 
@@ -50,7 +59,10 @@ pub async fn run(
     if print {
         println!("{path}");
     } else {
-        eprintln!("请通过 shell 集成跳转：eval \"$(jump init zsh)\"，或手动 cd {path}");
+        eprintln!(
+            "{}",
+            i18n::tf("jump.hint.shell", &[("path", path.as_str())])
+        );
     }
     Ok(())
 }

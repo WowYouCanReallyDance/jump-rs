@@ -1,9 +1,9 @@
 //! 补全脚本生成：静态补全来自 clap_complete，动态 tag 补全按 shell 叠加。
 
-use clap::CommandFactory;
 use clap_complete::{Shell, generate};
+use unicode_width::UnicodeWidthStr;
 
-use crate::cli::Cli;
+use crate::{cli, i18n};
 
 pub fn run(shell: Shell) {
     print!("{}", generate_completion(shell));
@@ -21,7 +21,7 @@ pub fn generate_completion(shell: Shell) -> String {
 
 /// 生成静态补全，并剔除隐藏子命令 `__complete` 的候选。
 fn static_completion(shell: Shell) -> String {
-    let mut cmd = Cli::command();
+    let mut cmd = cli::localized_command();
     let mut buf = Vec::new();
     generate(shell, &mut cmd, "jump", &mut buf);
     let text = String::from_utf8_lossy(&buf).to_string();
@@ -108,7 +108,52 @@ complete -F _jump -o default jump jp
 /// 将长/短选项成对排在同一行且保持交替切换顺序。
 /// 所有分支都保证候选非空，杜绝回落 `_default` 文件补全。
 fn zsh_completion() -> String {
-    ZSH_COMPLETION.to_string()
+    let command_entries = [
+        ("init", i18n::t("cli.sub.init")),
+        ("completion", i18n::t("cli.sub.completion")),
+        ("help", i18n::t("cli.sub.help")),
+    ]
+    .into_iter()
+    .map(|(name, desc)| format!("            '{name}:{}'", zsh_describe_escape(desc)))
+    .collect::<Vec<_>>()
+    .join("\n");
+
+    let option_descs: Vec<String> = ["cli.arg.mark", "cli.arg.list", "cli.opt.help", "cli.opt.version"]
+        .into_iter()
+        .map(|key| format!("-- {}", i18n::t(key)))
+        .collect();
+    let option_desc_lines = option_descs
+        .iter()
+        .map(|desc| format!("        '{}'", zsh_single_quote(desc)))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let option_bases = option_descs
+        .iter()
+        .map(|desc| UnicodeWidthStr::width(desc.as_str()).to_string())
+        .collect::<Vec<_>>()
+        .join(" ");
+
+    ZSH_COMPLETION
+        .replace("__JUMP_COMMAND_ENTRIES__", &command_entries)
+        .replace("__JUMP_OPTION_DESCS__", &option_desc_lines)
+        .replace("__JUMP_OPTION_BASES__", &option_bases)
+}
+
+fn zsh_single_quote(text: &str) -> String {
+    text.replace('\'', "'\\''")
+}
+
+fn zsh_describe_escape(text: &str) -> String {
+    let mut out = String::new();
+    for ch in text.chars() {
+        match ch {
+            '\\' => out.push_str("\\\\"),
+            ':' => out.push_str("\\:"),
+            '\'' => out.push_str("'\\''"),
+            _ => out.push(ch),
+        }
+    }
+    out
 }
 
 const ZSH_COMPLETION: &str = r##"#compdef jump jp
@@ -185,9 +230,7 @@ _jump_list() {
     done <<< "$out"
     if (( with_commands )); then
         entries+=(
-            'init:输出 shell 集成脚本（jump/jp 包装函数 + 补全）'
-            'completion:输出补全脚本（含 tag 动态补全）'
-            'help:Print this message or the help of the given subcommand(s)'
+__JUMP_COMMAND_ENTRIES__
         )
     fi
     (( ${#entries} )) && _describe -t values 'tag' entries -V jump
@@ -202,13 +245,10 @@ _jump_options() {
     longs=(--mark --list --help --version)
     shorts=(-m -l -h -V)
     descs=(
-        '-- 用 tag 标记目录：jump -m <tag> <path>'
-        '-- 显示 tag→path 列表'
-        '-- Print help'
-        '-- Print version'
+__JUMP_OPTION_DESCS__
     )
     # descs 的显示宽度（东亚宽字符按 2 列计），用于把描述补齐到整行宽度
-    bases=(40 21 13 16)
+    bases=(__JUMP_OPTION_BASES__)
     local cols=${COLUMNS:-80}
     local target=$(( cols - 17 )) # 9(长选项列) + 2(短选项列) + 6(列间距)
     local i pad

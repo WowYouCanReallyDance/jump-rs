@@ -1,4 +1,6 @@
-use clap::{Parser, Subcommand, ValueEnum};
+use clap::{Arg, ArgAction, CommandFactory, Parser, Subcommand, ValueEnum};
+
+use crate::i18n::t;
 
 /// 用助记词 tag 快速跳转本地目录
 #[derive(Parser, Debug)]
@@ -59,4 +61,54 @@ pub enum InitShell {
     Ksh,
     Csh,
     Powershell,
+}
+
+fn help_arg() -> Arg {
+    Arg::new("help")
+        .short('h')
+        .long("help")
+        .action(ArgAction::Help)
+        .help(t("cli.opt.help"))
+}
+
+/// 构造按当前 locale 翻译后的 clap 命令（用于解析帮助与生成静态补全）。
+pub fn localized_command() -> clap::Command {    let mut cmd = Cli::command()
+        .about(t("cli.about"))
+        .mut_arg("mark", |arg| arg.help(t("cli.arg.mark")))
+        .mut_arg("list", |arg| arg.help(t("cli.arg.list")))
+        .mut_arg("tag", |arg| arg.help(t("cli.arg.tag")))
+        .mut_arg("selector", |arg| arg.help(t("cli.arg.selector")))
+        .mut_arg("print", |arg| arg.help(t("cli.arg.print")))
+        .disable_help_flag(true)
+        .disable_version_flag(true)
+        .arg(
+            Arg::new("help")
+                .short('h')
+                .long("help")
+                .action(ArgAction::Help)
+                .help(t("cli.opt.help")),
+        )
+        .arg(
+            Arg::new("version")
+                .short('V')
+                .long("version")
+                .action(ArgAction::Version)
+                .help(t("cli.opt.version")),
+        )
+        .mut_subcommand("init", |sub| {
+            sub.about(t("cli.sub.init"))
+                .arg(help_arg())
+                .mut_arg("shell", |arg| arg.help(t("cli.arg.shell")))
+        })
+        .mut_subcommand("completion", |sub| {
+            sub.about(t("cli.sub.completion"))
+                .arg(help_arg())
+                .mut_arg("shell", |arg| arg.help(t("cli.arg.shell")))
+        })
+        .mut_subcommand("__complete", |sub| {
+            sub.about(t("cli.sub.complete"))
+                .mut_arg("partial", |arg| arg.help(t("cli.arg.partial")))
+        });
+    cmd.build();
+    cmd.mut_subcommand("help", |sub| sub.about(t("cli.sub.help")))
 }
