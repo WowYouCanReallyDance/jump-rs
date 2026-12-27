@@ -23,7 +23,7 @@ pub fn generate_completion(shell: Shell) -> String {
 fn static_completion(shell: Shell) -> String {
     let mut cmd = cli::localized_command();
     let mut buf = Vec::new();
-    generate(shell, &mut cmd, "jump", &mut buf);
+    generate(shell, &mut cmd, "jump-rs", &mut buf);
     let text = String::from_utf8_lossy(&buf).to_string();
 
     text.lines()
@@ -46,7 +46,7 @@ fn is_hidden_candidate(shell: Shell, line: &str) -> bool {
 
 /// bash 补全：clap_complete 的 bash 输出不含动态值补全，这里手写完整补全。
 fn bash_completion() -> String {
-    r##"# bash completion for jump / jp
+    r##"# bash completion for jump-rs / jp
 _jump() {
     local cur prev
     COMPREPLY=()
@@ -74,7 +74,7 @@ _jump() {
 
     if [[ $in_mark -eq 1 ]]; then
         if [[ "$prev" == "-m" || "$prev" == "--mark" ]]; then
-            COMPREPLY=( $(command jump __complete "$cur" 2>/dev/null | cut -f1 | awk '!seen[$0]++') )
+            COMPREPLY=( $(command jump-rs __complete "$cur" 2>/dev/null | cut -f1 | awk '!seen[$0]++') )
         else
             COMPREPLY=( $(compgen -d -- "$cur") )
         fi
@@ -89,14 +89,14 @@ _jump() {
     if [[ $COMP_CWORD -eq 1 ]]; then
         COMPREPLY=( $(compgen -W "init completion" -- "$cur") )
         # 一对多 tag 附 #N 选择符（编号从 0 起），选中即精确跳转
-        COMPREPLY+=( $(command jump __complete "$cur" 2>/dev/null | awk -F'\t' '{ if ($4>1) printf "%s#%d\n", $1, $3; else print $1 }') )
+        COMPREPLY+=( $(command jump-rs __complete "$cur" 2>/dev/null | awk -F'\t' '{ if ($4>1) printf "%s#%d\n", $1, $3; else print $1 }') )
         return 0
     fi
 
     return 0
 }
 
-complete -F _jump -o default jump jp
+complete -F _jump -o default jump-rs jp
 "##
     .to_string()
 }
@@ -156,7 +156,7 @@ fn zsh_describe_escape(text: &str) -> String {
     out
 }
 
-const ZSH_COMPLETION: &str = r##"#compdef jump jp
+const ZSH_COMPLETION: &str = r##"#compdef jump-rs jp
 # jump 补全：
 #   - tag/子命令/路径列表经 _describe 渲染，候选与说明按列对齐
 #   - 选项列表用 compadd 行优先打包布局，长/短选项成对成列
@@ -213,8 +213,8 @@ _jump() {
 _jump_list() {
     local with_commands="$1" plain="$2" out tag dir idx cnt cand esc_c esc_d
     local -a entries
-    out=$(command jump __complete "$cur" 2>/dev/null)
-    [[ -z "$out" ]] && out=$(command jump __complete "" 2>/dev/null)
+    out=$(command jump-rs __complete "$cur" 2>/dev/null)
+    [[ -z "$out" ]] && out=$(command jump-rs __complete "" 2>/dev/null)
     while IFS=$'\t' read -r tag dir idx cnt; do
         if (( plain )); then
             (( idx == 0 )) || continue
@@ -266,7 +266,7 @@ __JUMP_OPTION_DESCS__
 _jump_after_tag() {
     local prev="${words[CURRENT-1]}" out tag dir idx cnt cand esc_c esc_d
     local -a entries
-    out=$(command jump __complete "$prev" 2>/dev/null)
+    out=$(command jump-rs __complete "$prev" 2>/dev/null)
     while IFS=$'\t' read -r tag dir idx cnt; do
         [[ "$tag" == "$prev" ]] || continue
         if (( cnt > 1 )); then
@@ -293,12 +293,12 @@ if [ "$funcstack[1]" = "_jump" ]; then
 else
     _jump_compdef() {
         if (( $+functions[compdef] )); then
-            compdef _jump jump jp
+            compdef _jump jump-rs jp
             precmd_functions=(${precmd_functions:#_jump_compdef})
         fi
     }
     if (( $+functions[compdef] )); then
-        compdef _jump jump jp
+        compdef _jump jump-rs jp
     else
         precmd_functions+=("_jump_compdef")
     fi
@@ -313,20 +313,20 @@ fn fish_completion() -> String {
     // 为别名 jp 复制全部 complete 注册（条件函数按命令行词语判断，与命令名无关）
     let jp_lines = text
         .lines()
-        .filter(|l| l.starts_with("complete -c jump"))
-        .map(|l| l.replace("-c jump ", "-c jp "))
+        .filter(|l| l.starts_with("complete -c jump-rs"))
+        .map(|l| l.replace("-c jump-rs ", "-c jp "))
         .collect::<Vec<_>>()
         .join("\n");
     format!("{text}\n{jp_lines}\n")
 }
 
 const FISH_DYNAMIC: &str = r#"
-# jump 动态 tag 补全：一对多 tag 附 #N 选择符（编号从 0 起），选中即精确跳转
+# jump-rs 动态 tag 补全：一对多 tag 附 #N 选择符（编号从 0 起），选中即精确跳转
 function __jump_complete
-    command jump __complete (commandline -ct) 2>/dev/null | \
+    command jump-rs __complete (commandline -ct) 2>/dev/null | \
         awk -F'\t' '{ if ($4>1) printf "%s#%d\t%s\n", $1, $3, $2; else printf "%s\t%s\n", $1, $2 }'
 end
-complete -c jump -n "not __fish_seen_subcommand_from init completion" -f -k -a "(__jump_complete)"
+complete -c jump-rs -n "not __fish_seen_subcommand_from init completion" -f -k -a "(__jump_complete)"
 "#;
 
 // ---------- powershell ----------
@@ -334,15 +334,15 @@ complete -c jump -n "not __fish_seen_subcommand_from init completion" -f -k -a "
 fn powershell_completion() -> String {
     let text = static_completion(Shell::PowerShell);
     // 静态补全同时注册别名 jp
-    let text = text.replacen("-CommandName 'jump'", "-CommandName 'jump','jp'", 1);
+    let text = text.replacen("-CommandName 'jump-rs'", "-CommandName 'jump-rs','jp'", 1);
     format!("{text}\n{POWERSHELL_DYNAMIC}\n")
 }
 
 const POWERSHELL_DYNAMIC: &str = r#"
-# jump 动态 tag 补全（tooltip 展示路径；一对多 tag 附 #N 选择符，编号从 0 起）
-Register-ArgumentCompleter -Native -CommandName jump,jp -ScriptBlock {
+# jump-rs 动态 tag 补全（tooltip 展示路径；一对多 tag 附 #N 选择符，编号从 0 起）
+Register-ArgumentCompleter -Native -CommandName jump-rs,jp -ScriptBlock {
     param($wordToComplete, $commandAst, $cursorPosition)
-    command jump __complete $wordToComplete 2>$null | ForEach-Object {
+    command jump-rs __complete $wordToComplete 2>$null | ForEach-Object {
         $parts = $_ -split "`t"
         if ([int]$parts[3] -gt 1) { $cand = "$($parts[0])#$($parts[2])" } else { $cand = $parts[0] }
         [System.Management.Automation.CompletionResult]::new($cand, $cand, 'ParameterValue', $parts[1])

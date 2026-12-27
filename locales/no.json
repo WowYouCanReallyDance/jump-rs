@@ -1,6 +1,6 @@
 {
   "cli.about": "Hopp raskt til lokale kataloger med mnemoniske tagger",
-  "cli.arg.mark": "Merk en katalog med en tagg: jump -m <tag> <path>",
+  "cli.arg.mark": "Merk en katalog med en tagg: jump-rs -m <tag> <path>",
   "cli.arg.list": "Vis tagg→stiliste",
   "cli.arg.tag": "Mnemonisk tagg å hoppe til (valgfritt #N for den N-te stien)",
   "cli.arg.selector": "Eksplisitt stivalg (brukes av fullføring): tag#N eller #N",
@@ -9,7 +9,7 @@
   "cli.arg.partial": "Argumenter skrevet så langt",
   "cli.opt.help": "Vis hjelp",
   "cli.opt.version": "Vis versjon",
-  "cli.sub.init": "Skriv ut shell-integrasjonsskript (jump/jp-wrapper + fullføring)",
+  "cli.sub.init": "Skriv ut shell-integrasjonsskript (jump-rs/jp-wrapper + fullføring)",
   "cli.sub.completion": "Skriv ut fullføringsskript (med dynamisk taggfullføring)",
   "cli.sub.help": "Vis denne meldingen eller hjelpen for en underkommando",
   "cli.sub.complete": "Spør etter dynamiske fullføringskandidater (internt for shell-hooks)",
@@ -21,13 +21,13 @@
   "mark.error.tag_empty": "taggen kan ikke være tom",
   "mark.error.tag_dash": "taggen kan ikke begynne med `-`: {tag}",
   "mark.error.tag_hash": "taggen kan ikke inneholde `#` (reservert for tag#N): {tag}",
-  "list.empty": "(ingen tagger ennå; legg til én med `jump -m <tag> <path>`)",
+  "list.empty": "(ingen tagger ennå; legg til én med `jump-rs -m <tag> <path>`)",
   "list.header.tag": "TAGG",
   "list.header.path": "STI",
   "list.header.heat": "POPULARITET",
   "jump.error.selector_mismatch": "Ukjent stivalg `{sel}`: samsvarer ikke med taggen `{tag}`",
   "jump.error.invalid_selector": "Ukjent stivalg: {sel}",
-  "jump.error.no_index": "taggen `{tag}` har ingen sti med indeks {n}; bruk `jump --list` for å se merkede tagger",
-  "jump.error.not_found": "taggen `{tag}` ble ikke funnet; bruk `jump --list` for å se merkede tagger",
-  "jump.hint.shell": "Bruk shell-integrasjon for å hoppe: eval \"$(jump init zsh)\", eller kjør cd {path} manuelt"
+  "jump.error.no_index": "taggen `{tag}` har ingen sti med indeks {n}; bruk `jump-rs --list` for å se merkede tagger",
+  "jump.error.not_found": "taggen `{tag}` ble ikke funnet; bruk `jump-rs --list` for å se merkede tagger",
+  "jump.hint.shell": "Bruk shell-integrasjon for å hoppe: eval \"$(jump-rs init zsh)\", eller kjør cd {path} manuelt"
 }

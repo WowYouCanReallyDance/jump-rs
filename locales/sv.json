@@ -1,6 +1,6 @@
 {
   "cli.about": "Hoppa snabbt till lokala kataloger med mnemoniska taggar",
-  "cli.arg.mark": "Markera en katalog med en tagg: jump -m <tag> <path>",
+  "cli.arg.mark": "Markera en katalog med en tagg: jump-rs -m <tag> <path>",
   "cli.arg.list": "Visa tagg→sökvägslistan",
   "cli.arg.tag": "Mnemonisk tagg att hoppa till (valfritt #N för den N:te sökvägen)",
   "cli.arg.selector": "Explicit sökvägsväljare (används av komplettering): tag#N eller #N",
@@ -9,7 +9,7 @@
   "cli.arg.partial": "Argument som redan skrivits",
   "cli.opt.help": "Visa hjälp",
   "cli.opt.version": "Visa version",
-  "cli.sub.init": "Skriv ut skalkompletteringsskript (jump/jp-omslutning + komplettering)",
+  "cli.sub.init": "Skriv ut skalkompletteringsskript (jump-rs/jp-omslutning + komplettering)",
   "cli.sub.completion": "Skriv ut kompletteringsskript (med dynamisk taggkomplettering)",
   "cli.sub.help": "Visa detta meddelande eller hjälpen för ett underkommando",
   "cli.sub.complete": "Fråga efter dynamiska kompletteringskandidater (internt för skalkrokar)",
@@ -21,13 +21,13 @@
   "mark.error.tag_empty": "taggen får inte vara tom",
   "mark.error.tag_dash": "taggen får inte börja med `-`: {tag}",
   "mark.error.tag_hash": "taggen får inte innehålla `#` (reserverat för tag#N): {tag}",
-  "list.empty": "(inga taggar än; lägg till en med `jump -m <tag> <path>`)",
+  "list.empty": "(inga taggar än; lägg till en med `jump-rs -m <tag> <path>`)",
   "list.header.tag": "TAGG",
   "list.header.path": "SÖKVÄG",
   "list.header.heat": "POPULARITET",
   "jump.error.selector_mismatch": "Okänd sökvägsväljare `{sel}`: matchar inte taggen `{tag}`",
   "jump.error.invalid_selector": "Okänd sökvägsväljare: {sel}",
-  "jump.error.no_index": "taggen `{tag}` har ingen sökväg med index {n}; använd `jump --list` för att se markerade taggar",
-  "jump.error.not_found": "taggen `{tag}` hittades inte; använd `jump --list` för att se markerade taggar",
-  "jump.hint.shell": "Använd skalintegration för att hoppa: eval \"$(jump init zsh)\", eller kör cd {path} manuellt"
+  "jump.error.no_index": "taggen `{tag}` har ingen sökväg med index {n}; använd `jump-rs --list` för att se markerade taggar",
+  "jump.error.not_found": "taggen `{tag}` hittades inte; använd `jump-rs --list` för att se markerade taggar",
+  "jump.hint.shell": "Använd skalintegration för att hoppa: eval \"$(jump-rs init zsh)\", eller kör cd {path} manuellt"
 }

@@ -1,6 +1,6 @@
 {
   "cli.about": "মনে রাখার সহজ ট্যাগ ব্যবহার করে স্থানীয় ডিরেক্টরিতে দ্রুত যান",
-  "cli.arg.mark": "ট্যাগ দিয়ে ডিরেক্টরি চিহ্নিত করুন: jump -m <tag> <path>",
+  "cli.arg.mark": "ট্যাগ দিয়ে ডিরেক্টরি চিহ্নিত করুন: jump-rs -m <tag> <path>",
   "cli.arg.list": "ট্যাগ→পথ তালিকা দেখান",
   "cli.arg.tag": "যে স্মৃতিসহায়ক ট্যাগে যাবেন (ঐচ্ছিকভাবে #N দিয়ে N-তম পথ নির্বাচন করুন)",
   "cli.arg.selector": "স্পষ্ট পথ নির্বাচক (সম্পূর্ণকরণের জন্য): tag#N বা #N",
@@ -9,7 +9,7 @@
   "cli.arg.partial": "এখন পর্যন্ত লেখা আর্গুমেন্ট",
   "cli.opt.help": "সহায়তা দেখান",
   "cli.opt.version": "সংস্করণ দেখান",
-  "cli.sub.init": "shell integration স্ক্রিপ্ট আউটপুট করুন (jump/jp র‍্যাপার + সম্পূর্ণকরণ)",
+  "cli.sub.init": "shell integration স্ক্রিপ্ট আউটপুট করুন (jump-rs/jp র‍্যাপার + সম্পূর্ণকরণ)",
   "cli.sub.completion": "সম্পূর্ণকরণ স্ক্রিপ্ট আউটপুট করুন (গতিশীল ট্যাগ সম্পূর্ণকরণসহ)",
   "cli.sub.help": "এই বার্তা বা উপ-কমান্ডের সহায়তা দেখান",
   "cli.sub.complete": "গতিশীল সম্পূর্ণকরণ প্রার্থী জিজ্ঞাসা করুন (shell hook-এর অভ্যন্তরীণ ব্যবহার)",
@@ -21,13 +21,13 @@
   "mark.error.tag_empty": "ট্যাগ খালি হতে পারে না",
   "mark.error.tag_dash": "ট্যাগ `-` দিয়ে শুরু হতে পারে না: {tag}",
   "mark.error.tag_hash": "ট্যাগে `#` থাকতে পারে না (tag#N নির্বাচকের জন্য সংরক্ষিত): {tag}",
-  "list.empty": "(এখনো কোনো ট্যাগ নেই; `jump -m <tag> <path>` দিয়ে যোগ করুন)",
+  "list.empty": "(এখনো কোনো ট্যাগ নেই; `jump-rs -m <tag> <path>` দিয়ে যোগ করুন)",
   "list.header.tag": "ট্যাগ",
   "list.header.path": "পথ",
   "list.header.heat": "জনপ্রিয়তা",
   "jump.error.selector_mismatch": "অজানা পথ নির্বাচক `{sel}`: ট্যাগ `{tag}`-এর সঙ্গে মেলে না",
   "jump.error.invalid_selector": "অজানা পথ নির্বাচক: {sel}",
-  "jump.error.no_index": "ট্যাগ `{tag}`-এ {n} নম্বর পথ নেই; চিহ্নিত ট্যাগ দেখতে `jump --list` ব্যবহার করুন",
-  "jump.error.not_found": "ট্যাগ `{tag}` পাওয়া যায়নি; চিহ্নিত ট্যাগ দেখতে `jump --list` ব্যবহার করুন",
-  "jump.hint.shell": "যেতে shell integration ব্যবহার করুন: eval \"$(jump init zsh)\", অথবা ম্যানুয়ালি cd {path} চালান"
+  "jump.error.no_index": "ট্যাগ `{tag}`-এ {n} নম্বর পথ নেই; চিহ্নিত ট্যাগ দেখতে `jump-rs --list` ব্যবহার করুন",
+  "jump.error.not_found": "ট্যাগ `{tag}` পাওয়া যায়নি; চিহ্নিত ট্যাগ দেখতে `jump-rs --list` ব্যবহার করুন",
+  "jump.hint.shell": "যেতে shell integration ব্যবহার করুন: eval \"$(jump-rs init zsh)\", অথবা ম্যানুয়ালি cd {path} চালান"
 }

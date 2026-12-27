@@ -1,6 +1,6 @@
 {
   "cli.about": "Lompat pantas ke direktori setempat menggunakan tag mnemonik",
-  "cli.arg.mark": "Tandakan direktori dengan tag: jump -m <tag> <path>",
+  "cli.arg.mark": "Tandakan direktori dengan tag: jump-rs -m <tag> <path>",
   "cli.arg.list": "Tunjukkan senarai tag→laluan",
   "cli.arg.tag": "Tag mnemonik untuk dilompat (pilihan #N untuk memilih laluan ke-N)",
   "cli.arg.selector": "Pemilih laluan eksplisit (digunakan oleh pelengkapan): tag#N atau #N",
@@ -9,7 +9,7 @@
   "cli.arg.partial": "Argumen yang ditaip setakat ini",
   "cli.opt.help": "Tunjukkan bantuan",
   "cli.opt.version": "Tunjukkan versi",
-  "cli.sub.init": "Keluarkan skrip integrasi shell (pembungkus jump/jp + pelengkapan)",
+  "cli.sub.init": "Keluarkan skrip integrasi shell (pembungkus jump-rs/jp + pelengkapan)",
   "cli.sub.completion": "Keluarkan skrip pelengkapan (dengan pelengkapan tag dinamik)",
   "cli.sub.help": "Tunjukkan mesej ini atau bantuan subperintah",
   "cli.sub.complete": "Kueri calon pelengkapan dinamik (penggunaan dalaman cangkuk shell)",
@@ -21,13 +21,13 @@
   "mark.error.tag_empty": "tag tidak boleh kosong",
   "mark.error.tag_dash": "tag tidak boleh bermula dengan `-`: {tag}",
   "mark.error.tag_hash": "tag tidak boleh mengandungi `#` (dikhususkan untuk pemilih tag#N): {tag}",
-  "list.empty": "(belum ada tag; tambah dengan `jump -m <tag> <path>`)",
+  "list.empty": "(belum ada tag; tambah dengan `jump-rs -m <tag> <path>`)",
   "list.header.tag": "TAG",
   "list.header.path": "LALUAN",
   "list.header.heat": "POPULARITI",
   "jump.error.selector_mismatch": "Pemilih laluan tidak dikenali `{sel}`: tidak sepadan dengan tag `{tag}`",
   "jump.error.invalid_selector": "Pemilih laluan tidak dikenali: {sel}",
-  "jump.error.no_index": "tag `{tag}` tiada laluan dengan indeks {n}; gunakan `jump --list` untuk melihat tag yang ditanda",
-  "jump.error.not_found": "tag `{tag}` tidak ditemui; gunakan `jump --list` untuk melihat tag yang ditanda",
-  "jump.hint.shell": "Gunakan integrasi shell untuk melompat: eval \"$(jump init zsh)\", atau jalankan cd {path} secara manual"
+  "jump.error.no_index": "tag `{tag}` tiada laluan dengan indeks {n}; gunakan `jump-rs --list` untuk melihat tag yang ditanda",
+  "jump.error.not_found": "tag `{tag}` tidak ditemui; gunakan `jump-rs --list` untuk melihat tag yang ditanda",
+  "jump.hint.shell": "Gunakan integrasi shell untuk melompat: eval \"$(jump-rs init zsh)\", atau jalankan cd {path} secara manual"
 }

@@ -1,6 +1,6 @@
 {
   "cli.about": "Siirry nopeasti paikallisiin hakemistoihin muistitunnisteilla",
-  "cli.arg.mark": "Merkitse hakemisto tunnisteella: jump -m <tag> <path>",
+  "cli.arg.mark": "Merkitse hakemisto tunnisteella: jump-rs -m <tag> <path>",
   "cli.arg.list": "Näytä tunniste→polku-lista",
   "cli.arg.tag": "Muistitunniste, johon siirrytään (valinnainen #N valitsee N:nnen polun)",
   "cli.arg.selector": "Nimenomainen polun valitsin (täydennystä varten): tag#N tai #N",
@@ -9,7 +9,7 @@
   "cli.arg.partial": "Tähän mennessä kirjoitetut argumentit",
   "cli.opt.help": "Näytä ohje",
   "cli.opt.version": "Näytä versio",
-  "cli.sub.init": "Tulosta shell-integrointiskripti (jump/jp-kääre + täydennys)",
+  "cli.sub.init": "Tulosta shell-integrointiskripti (jump-rs/jp-kääre + täydennys)",
   "cli.sub.completion": "Tulosta täydennysskripti (dynaaminen tunnisteiden täydennys mukaan lukien)",
   "cli.sub.help": "Näytä tämä viesti tai alikomennon ohje",
   "cli.sub.complete": "Kysy dynaamisia täydennysvaihtoehtoja (sisäinen shell-koukkuja varten)",
@@ -21,13 +21,13 @@
   "mark.error.tag_empty": "tunniste ei voi olla tyhjä",
   "mark.error.tag_dash": "tunniste ei voi alkaa merkillä `-`: {tag}",
   "mark.error.tag_hash": "tunniste ei voi sisältää merkkiä `#` (varattu valitsimelle tag#N): {tag}",
-  "list.empty": "(ei tunnisteita vielä; lisää yksi komennolla `jump -m <tag> <path>`)",
+  "list.empty": "(ei tunnisteita vielä; lisää yksi komennolla `jump-rs -m <tag> <path>`)",
   "list.header.tag": "TUNNISTE",
   "list.header.path": "POLKU",
   "list.header.heat": "SUOSIO",
   "jump.error.selector_mismatch": "Tuntematon polun valitsin `{sel}`: ei vastaa tunnistetta `{tag}`",
   "jump.error.invalid_selector": "Tuntematon polun valitsin: {sel}",
-  "jump.error.no_index": "tunnisteella `{tag}` ei ole polkua indeksillä {n}; käytä `jump --list` nähdäksesi merkityt tunnisteet",
-  "jump.error.not_found": "tunnistetta `{tag}` ei löytynyt; käytä `jump --list` nähdäksesi merkityt tunnisteet",
-  "jump.hint.shell": "Käytä shell-integrointia siirtymiseen: eval \"$(jump init zsh)\", tai suorita cd {path} manuaalisesti"
+  "jump.error.no_index": "tunnisteella `{tag}` ei ole polkua indeksillä {n}; käytä `jump-rs --list` nähdäksesi merkityt tunnisteet",
+  "jump.error.not_found": "tunnistetta `{tag}` ei löytynyt; käytä `jump-rs --list` nähdäksesi merkityt tunnisteet",
+  "jump.hint.shell": "Käytä shell-integrointia siirtymiseen: eval \"$(jump-rs init zsh)\", tai suorita cd {path} manuaalisesti"
 }

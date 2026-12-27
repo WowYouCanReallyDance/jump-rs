@@ -1,6 +1,6 @@
 {
   "cli.about": "الانتقال السريع إلى المجلدات المحلية باستخدام وسوم تذكّرية",
-  "cli.arg.mark": "وسم مجلد بوسم: jump -m <tag> <path>",
+  "cli.arg.mark": "وسم مجلد بوسم: jump-rs -m <tag> <path>",
   "cli.arg.list": "عرض قائمة الوسم→المسار",
   "cli.arg.tag": "الوسم التذكّري للانتقال إليه (اختياريًا #N لاختيار المسار رقم N)",
   "cli.arg.selector": "محدد مسار صريح (يستخدمه الإكمال): tag#N أو #N",
@@ -9,7 +9,7 @@
   "cli.arg.partial": "الوسائط المُدخلة حتى الآن",
   "cli.opt.help": "عرض المساعدة",
   "cli.opt.version": "عرض الإصدار",
-  "cli.sub.init": "إخراج سكربت تكامل shell (دالتا jump/jp + الإكمال)",
+  "cli.sub.init": "إخراج سكربت تكامل shell (دالتا jump-rs/jp + الإكمال)",
   "cli.sub.completion": "إخراج سكربت الإكمال (مع إكمال ديناميكي للوسوم)",
   "cli.sub.help": "عرض هذه الرسالة أو مساعدة الأمر الفرعي",
   "cli.sub.complete": "الاستعلام عن مرشحات الإكمال الديناميكي (استخدام داخلي لخطافات shell)",
@@ -21,13 +21,13 @@
   "mark.error.tag_empty": "لا يمكن أن يكون الوسم فارغًا",
   "mark.error.tag_dash": "لا يمكن أن يبدأ الوسم بـ `-`: {tag}",
   "mark.error.tag_hash": "لا يمكن أن يحتوي الوسم على `#` (محجوز لمحدد المسار tag#N): {tag}",
-  "list.empty": "(لا توجد وسوم بعد؛ أضف واحدًا باستخدام `jump -m <tag> <path>`)",
+  "list.empty": "(لا توجد وسوم بعد؛ أضف واحدًا باستخدام `jump-rs -m <tag> <path>`)",
   "list.header.tag": "الوسم",
   "list.header.path": "المسار",
   "list.header.heat": "الشعبية",
   "jump.error.selector_mismatch": "محدد مسار غير معروف `{sel}`: لا يطابق الوسم `{tag}`",
   "jump.error.invalid_selector": "محدد مسار غير معروف: {sel}",
-  "jump.error.no_index": "الوسم `{tag}` لا يحتوي على مسار بالرقم {n}؛ استخدم `jump --list` لعرض الوسوم المحددة",
-  "jump.error.not_found": "لم يتم العثور على الوسم `{tag}`؛ استخدم `jump --list` لعرض الوسوم المحددة",
-  "jump.hint.shell": "استخدم تكامل shell للانتقال: eval \"$(jump init zsh)\"، أو نفّذ cd {path} يدويًا"
+  "jump.error.no_index": "الوسم `{tag}` لا يحتوي على مسار بالرقم {n}؛ استخدم `jump-rs --list` لعرض الوسوم المحددة",
+  "jump.error.not_found": "لم يتم العثور على الوسم `{tag}`؛ استخدم `jump-rs --list` لعرض الوسوم المحددة",
+  "jump.hint.shell": "استخدم تكامل shell للانتقال: eval \"$(jump-rs init zsh)\"، أو نفّذ cd {path} يدويًا"
 }

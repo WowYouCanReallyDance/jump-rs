@@ -1,6 +1,6 @@
 {
   "cli.about": "پرش سریع به پوشه‌های محلی با برچسب‌های یادسپار",
-  "cli.arg.mark": "علامت‌گذاری پوشه با برچسب: jump -m <tag> <path>",
+  "cli.arg.mark": "علامت‌گذاری پوشه با برچسب: jump-rs -m <tag> <path>",
   "cli.arg.list": "نمایش فهرست برچسب→مسیر",
   "cli.arg.tag": "برچسب یادسپار مقصد (اختیاری #N برای انتخاب مسیر Nام)",
   "cli.arg.selector": "انتخابگر صریح مسیر (برای تکمیل خودکار): tag#N یا #N",
@@ -9,7 +9,7 @@
   "cli.arg.partial": "آرگومان‌های واردشده تا کنون",
   "cli.opt.help": "نمایش راهنما",
   "cli.opt.version": "نمایش نسخه",
-  "cli.sub.init": "خروجی اسکریپت یکپارچگی shell (توابع پوششی jump/jp + تکمیل خودکار)",
+  "cli.sub.init": "خروجی اسکریپت یکپارچگی shell (توابع پوششی jump-rs/jp + تکمیل خودکار)",
   "cli.sub.completion": "خروجی اسکریپت تکمیل خودکار (با تکمیل پویای برچسب‌ها)",
   "cli.sub.help": "نمایش این پیام یا راهنمای زیرفرمان",
   "cli.sub.complete": "پرس‌وجوی گزینه‌های تکمیل پویا (استفاده داخلی قلاب‌های shell)",
@@ -21,13 +21,13 @@
   "mark.error.tag_empty": "برچسب نمی‌تواند خالی باشد",
   "mark.error.tag_dash": "برچسب نمی‌تواند با `-` شروع شود: {tag}",
   "mark.error.tag_hash": "برچسب نمی‌تواند شامل `#` باشد (رزرو شده برای انتخابگر tag#N): {tag}",
-  "list.empty": "(هنوز برچسبی نیست؛ با `jump -m <tag> <path>` اضافه کنید)",
+  "list.empty": "(هنوز برچسبی نیست؛ با `jump-rs -m <tag> <path>` اضافه کنید)",
   "list.header.tag": "برچسب",
   "list.header.path": "مسیر",
   "list.header.heat": "محبوبیت",
   "jump.error.selector_mismatch": "انتخابگر مسیر ناشناس `{sel}`: با برچسب `{tag}` مطابقت ندارد",
   "jump.error.invalid_selector": "انتخابگر مسیر ناشناس: {sel}",
-  "jump.error.no_index": "برچسب `{tag}` مسیری با شماره {n} ندارد؛ از `jump --list` برای دیدن برچسب‌های علامت‌خورده استفاده کنید",
-  "jump.error.not_found": "برچسب `{tag}` پیدا نشد؛ از `jump --list` برای دیدن برچسب‌های علامت‌خورده استفاده کنید",
-  "jump.hint.shell": "برای پرش از یکپارچگی shell استفاده کنید: eval \"$(jump init zsh)\"، یا به‌صورت دستی cd {path} را اجرا کنید"
+  "jump.error.no_index": "برچسب `{tag}` مسیری با شماره {n} ندارد؛ از `jump-rs --list` برای دیدن برچسب‌های علامت‌خورده استفاده کنید",
+  "jump.error.not_found": "برچسب `{tag}` پیدا نشد؛ از `jump-rs --list` برای دیدن برچسب‌های علامت‌خورده استفاده کنید",
+  "jump.hint.shell": "برای پرش از یکپارچگی shell استفاده کنید: eval \"$(jump-rs init zsh)\"، یا به‌صورت دستی cd {path} را اجرا کنید"
 }

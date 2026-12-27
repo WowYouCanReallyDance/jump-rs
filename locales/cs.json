@@ -1,6 +1,6 @@
 {
   "cli.about": "Rychlý přechod do místních adresářů pomocí mnemotechnických štítků",
-  "cli.arg.mark": "Označit adresář štítkem: jump -m <tag> <path>",
+  "cli.arg.mark": "Označit adresář štítkem: jump-rs -m <tag> <path>",
   "cli.arg.list": "Zobrazit seznam štítek→cesta",
   "cli.arg.tag": "Mnemotechnický štítek pro přechod (volitelně #N vybere N-tou cestu)",
   "cli.arg.selector": "Explicitní volič cesty (používá doplňování): tag#N nebo #N",
@@ -9,7 +9,7 @@
   "cli.arg.partial": "Dosud zadané argumenty",
   "cli.opt.help": "Zobrazit nápovědu",
   "cli.opt.version": "Zobrazit verzi",
-  "cli.sub.init": "Vytisknout skript integrace se shellem (funkce jump/jp + doplňování)",
+  "cli.sub.init": "Vytisknout skript integrace se shellem (funkce jump-rs/jp + doplňování)",
   "cli.sub.completion": "Vytisknout skript doplňování (s dynamickým doplňováním štítků)",
   "cli.sub.help": "Zobrazit tuto zprávu nebo nápovědu podpříkazu",
   "cli.sub.complete": "Dotázat se na dynamické kandidáty doplňování (interní pro shell hooks)",
@@ -21,13 +21,13 @@
   "mark.error.tag_empty": "štítek nesmí být prázdný",
   "mark.error.tag_dash": "štítek nesmí začínat znakem `-`: {tag}",
   "mark.error.tag_hash": "štítek nesmí obsahovat `#` (vyhrazeno pro volič tag#N): {tag}",
-  "list.empty": "(zatím žádné štítky; přidejte pomocí `jump -m <tag> <path>`)",
+  "list.empty": "(zatím žádné štítky; přidejte pomocí `jump-rs -m <tag> <path>`)",
   "list.header.tag": "ŠTÍTEK",
   "list.header.path": "CESTA",
   "list.header.heat": "POPULARITA",
   "jump.error.selector_mismatch": "Nerozpoznaný volič cesty `{sel}`: neodpovídá štítku `{tag}`",
   "jump.error.invalid_selector": "Nerozpoznaný volič cesty: {sel}",
-  "jump.error.no_index": "štítek `{tag}` nemá cestu s indexem {n}; použijte `jump --list` pro zobrazení označených štítků",
-  "jump.error.not_found": "štítek `{tag}` nebyl nalezen; použijte `jump --list` pro zobrazení označených štítků",
-  "jump.hint.shell": "Pro přechod použijte integraci se shellem: eval \"$(jump init zsh)\", nebo ručně spusťte cd {path}"
+  "jump.error.no_index": "štítek `{tag}` nemá cestu s indexem {n}; použijte `jump-rs --list` pro zobrazení označených štítků",
+  "jump.error.not_found": "štítek `{tag}` nebyl nalezen; použijte `jump-rs --list` pro zobrazení označených štítků",
+  "jump.hint.shell": "Pro přechod použijte integraci se shellem: eval \"$(jump-rs init zsh)\", nebo ručně spusťte cd {path}"
 }

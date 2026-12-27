@@ -1,4 +1,4 @@
-//! `jump __complete <partial...>`：供 shell 钩子查询动态补全候选。
+//! `jump-rs __complete <partial...>`：供 shell 钩子查询动态补全候选。
 //! 每行输出 4 个 TAB 分隔字段：`tag`、`path`、`编号`（同 tag 内按路径热度降序，从 0 起）、
 //! `总数`。行按路径热度降序排列（热度优先），同热度按 tag 总热度、模糊评分、字典序排序。
 

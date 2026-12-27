@@ -4,7 +4,7 @@ use assert_cmd::Command;
 use predicates::prelude::*;
 
 fn jump(home: &Path) -> Command {
-    let mut cmd = Command::cargo_bin("jump").unwrap();
+    let mut cmd = Command::cargo_bin("jump-rs").unwrap();
     cmd.env("JUMP_HOME", home);
     cmd
 }

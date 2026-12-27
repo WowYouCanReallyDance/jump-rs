@@ -1,6 +1,6 @@
 {
   "cli.about": "用助记词 tag 快速跳转本地目录",
-  "cli.arg.mark": "用 tag 标记目录：jump -m <tag> <path>",
+  "cli.arg.mark": "用 tag 标记目录：jump-rs -m <tag> <path>",
   "cli.arg.list": "显示 tag→path 列表",
   "cli.arg.tag": "要跳转的助记词 tag（可带 #N 选择第 N 个路径）",
   "cli.arg.selector": "显式路径选择（补全选中使用）：tag#N 或 #N",
@@ -9,7 +9,7 @@
   "cli.arg.partial": "当前已输入的参数",
   "cli.opt.help": "显示帮助信息",
   "cli.opt.version": "显示版本信息",
-  "cli.sub.init": "输出 shell 集成脚本（jump/jp 包装函数 + 补全）",
+  "cli.sub.init": "输出 shell 集成脚本（jump-rs/jp 包装函数 + 补全）",
   "cli.sub.completion": "输出补全脚本（含 tag 动态补全）",
   "cli.sub.help": "显示此帮助信息或给定子命令的帮助",
   "cli.sub.complete": "动态补全候选查询（shell 钩子内部调用）",
@@ -21,13 +21,13 @@
   "mark.error.tag_empty": "tag 不能为空",
   "mark.error.tag_dash": "tag 不能以 `-` 开头：{tag}",
   "mark.error.tag_hash": "tag 不能包含 `#`（保留给路径选择符 tag#N）：{tag}",
-  "list.empty": "（暂无标记，可用 `jump -m <tag> <path>` 添加）",
+  "list.empty": "（暂无标记，可用 `jump-rs -m <tag> <path>` 添加）",
   "list.header.tag": "标签",
   "list.header.path": "路径",
   "list.header.heat": "热度",
   "jump.error.selector_mismatch": "无法识别的路径选择 `{sel}`：与 tag `{tag}` 不匹配",
   "jump.error.invalid_selector": "无法识别的路径选择：{sel}",
-  "jump.error.no_index": "tag `{tag}` 没有编号 {n} 的路径，可用 `jump --list` 查看已标记的 tag",
-  "jump.error.not_found": "未找到 tag `{tag}`，可用 `jump --list` 查看已标记的 tag",
-  "jump.hint.shell": "请通过 shell 集成跳转：eval \"$(jump init zsh)\"，或手动 cd {path}"
+  "jump.error.no_index": "tag `{tag}` 没有编号 {n} 的路径，可用 `jump-rs --list` 查看已标记的 tag",
+  "jump.error.not_found": "未找到 tag `{tag}`，可用 `jump-rs --list` 查看已标记的 tag",
+  "jump.hint.shell": "请通过 shell 集成跳转：eval \"$(jump-rs init zsh)\"，或手动 cd {path}"
 }

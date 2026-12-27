@@ -1,6 +1,6 @@
 {
   "cli.about": "Snel naar lokale mappen springen met geheugensteuntags",
-  "cli.arg.mark": "Een map met een tag markeren: jump -m <tag> <path>",
+  "cli.arg.mark": "Een map met een tag markeren: jump-rs -m <tag> <path>",
   "cli.arg.list": "De tag→pad-lijst tonen",
   "cli.arg.tag": "Geheugensteuntag om naartoe te springen (optioneel #N voor het N-de pad)",
   "cli.arg.selector": "Expliciete padselector (voor aanvulling): tag#N of #N",
@@ -9,7 +9,7 @@
   "cli.arg.partial": "Tot nu toe getypte argumenten",
   "cli.opt.help": "Help tonen",
   "cli.opt.version": "Versie tonen",
-  "cli.sub.init": "Shell-integratiescript tonen (jump/jp-wrapper + aanvulling)",
+  "cli.sub.init": "Shell-integratiescript tonen (jump-rs/jp-wrapper + aanvulling)",
   "cli.sub.completion": "Aanvullingsscript tonen (met dynamische tag-aanvulling)",
   "cli.sub.help": "Dit bericht of de help van een subopdracht tonen",
   "cli.sub.complete": "Dynamische aanvullingskandidaten opvragen (intern voor shell-hooks)",
@@ -21,13 +21,13 @@
   "mark.error.tag_empty": "tag mag niet leeg zijn",
   "mark.error.tag_dash": "tag mag niet met `-` beginnen: {tag}",
   "mark.error.tag_hash": "tag mag geen `#` bevatten (gereserveerd voor tag#N): {tag}",
-  "list.empty": "(nog geen tags; voeg er een toe met `jump -m <tag> <path>`)",
+  "list.empty": "(nog geen tags; voeg er een toe met `jump-rs -m <tag> <path>`)",
   "list.header.tag": "TAG",
   "list.header.path": "PAD",
   "list.header.heat": "POPULARITEIT",
   "jump.error.selector_mismatch": "Onbekende padselector `{sel}`: komt niet overeen met tag `{tag}`",
   "jump.error.invalid_selector": "Onbekende padselector: {sel}",
-  "jump.error.no_index": "tag `{tag}` heeft geen pad met index {n}; gebruik `jump --list` om gemarkeerde tags te zien",
-  "jump.error.not_found": "tag `{tag}` niet gevonden; gebruik `jump --list` om gemarkeerde tags te zien",
-  "jump.hint.shell": "Gebruik shell-integratie om te springen: eval \"$(jump init zsh)\", of voer handmatig cd {path} uit"
+  "jump.error.no_index": "tag `{tag}` heeft geen pad met index {n}; gebruik `jump-rs --list` om gemarkeerde tags te zien",
+  "jump.error.not_found": "tag `{tag}` niet gevonden; gebruik `jump-rs --list` om gemarkeerde tags te zien",
+  "jump.hint.shell": "Gebruik shell-integratie om te springen: eval \"$(jump-rs init zsh)\", of voer handmatig cd {path} uit"
 }

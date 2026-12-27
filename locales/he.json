@@ -1,6 +1,6 @@
 {
   "cli.about": "מעבר מהיר לתיקיות מקומיות באמצעות תגיות מנמוניות",
-  "cli.arg.mark": "סימון תיקייה בתגית: jump -m <tag> <path>",
+  "cli.arg.mark": "סימון תיקייה בתגית: jump-rs -m <tag> <path>",
   "cli.arg.list": "הצגת רשימת תגית→נתיב",
   "cli.arg.tag": "תגית מנמונית ליעד (אופציונלי #N לבחירת הנתיב ה-N)",
   "cli.arg.selector": "בורר נתיב מפורש (לשימוש בהשלמה): tag#N או #N",
@@ -9,7 +9,7 @@
   "cli.arg.partial": "ארגומנטים שהוזנו עד כה",
   "cli.opt.help": "הצגת עזרה",
   "cli.opt.version": "הצגת גרסה",
-  "cli.sub.init": "פלט סקריפט אינטגרציית shell (עטיפות jump/jp + השלמה)",
+  "cli.sub.init": "פלט סקריפט אינטגרציית shell (עטיפות jump-rs/jp + השלמה)",
   "cli.sub.completion": "פלט סקריפט השלמה (כולל השלמה דינמית של תגיות)",
   "cli.sub.help": "הצגת הודעה זו או עזרה של תת-פקודה",
   "cli.sub.complete": "שאילת מועמדים להשלמה דינמית (שימוש פנימי ב-hooks של shell)",
@@ -21,13 +21,13 @@
   "mark.error.tag_empty": "התגית לא יכולה להיות ריקה",
   "mark.error.tag_dash": "התגית לא יכולה להתחיל ב-`-`: {tag}",
   "mark.error.tag_hash": "התגית לא יכולה להכיל `#` (שמור לבורר tag#N): {tag}",
-  "list.empty": "(אין תגיות עדיין; הוסיפו באמצעות `jump -m <tag> <path>`)",
+  "list.empty": "(אין תגיות עדיין; הוסיפו באמצעות `jump-rs -m <tag> <path>`)",
   "list.header.tag": "תגית",
   "list.header.path": "נתיב",
   "list.header.heat": "פופולריות",
   "jump.error.selector_mismatch": "בורר נתיב לא מזוהה `{sel}`: אינו תואם לתגית `{tag}`",
   "jump.error.invalid_selector": "בורר נתיב לא מזוהה: {sel}",
-  "jump.error.no_index": "לתגית `{tag}` אין נתיב עם אינדקס {n}; השתמשו ב-`jump --list` לצפייה בתגיות המסומנות",
-  "jump.error.not_found": "התגית `{tag}` לא נמצאה; השתמשו ב-`jump --list` לצפייה בתגיות המסומנות",
-  "jump.hint.shell": "השתמשו באינטגרציית shell למעבר: eval \"$(jump init zsh)\", או הריצו cd {path} ידנית"
+  "jump.error.no_index": "לתגית `{tag}` אין נתיב עם אינדקס {n}; השתמשו ב-`jump-rs --list` לצפייה בתגיות המסומנות",
+  "jump.error.not_found": "התגית `{tag}` לא נמצאה; השתמשו ב-`jump-rs --list` לצפייה בתגיות המסומנות",
+  "jump.hint.shell": "השתמשו באינטגרציית shell למעבר: eval \"$(jump-rs init zsh)\", או הריצו cd {path} ידנית"
 }

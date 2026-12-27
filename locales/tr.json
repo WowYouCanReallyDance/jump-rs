@@ -1,6 +1,6 @@
 {
   "cli.about": "Anımsatıcı etiketlerle yerel dizinlere hızlıca atlayın",
-  "cli.arg.mark": "Bir dizini etiketle işaretle: jump -m <tag> <path>",
+  "cli.arg.mark": "Bir dizini etiketle işaretle: jump-rs -m <tag> <path>",
   "cli.arg.list": "Etiket→yol listesini göster",
   "cli.arg.tag": "Atlanacak anımsatıcı etiket (isteğe bağlı #N ile N. yolu seçin)",
   "cli.arg.selector": "Açık yol seçici (tamamlama için): tag#N veya #N",
@@ -9,7 +9,7 @@
   "cli.arg.partial": "Şu ana kadar yazılan bağımsız değişkenler",
   "cli.opt.help": "Yardımı göster",
   "cli.opt.version": "Sürümü göster",
-  "cli.sub.init": "Kabuk entegrasyon betiğini yazdır (jump/jp sarmalayıcı + tamamlama)",
+  "cli.sub.init": "Kabuk entegrasyon betiğini yazdır (jump-rs/jp sarmalayıcı + tamamlama)",
   "cli.sub.completion": "Tamamlama betiğini yazdır (dinamik etiket tamamlama ile)",
   "cli.sub.help": "Bu mesajı veya alt komutun yardımını göster",
   "cli.sub.complete": "Dinamik tamamlama adaylarını sorgula (kabuk kancaları iç kullanımı)",
@@ -21,13 +21,13 @@
   "mark.error.tag_empty": "etiket boş olamaz",
   "mark.error.tag_dash": "etiket `-` ile başlayamaz: {tag}",
   "mark.error.tag_hash": "etiket `#` içeremez (tag#N seçicisi için ayrılmıştır): {tag}",
-  "list.empty": "(henüz etiket yok; `jump -m <tag> <path>` ile ekleyin)",
+  "list.empty": "(henüz etiket yok; `jump-rs -m <tag> <path>` ile ekleyin)",
   "list.header.tag": "ETİKET",
   "list.header.path": "YOL",
   "list.header.heat": "POPÜLERLİK",
   "jump.error.selector_mismatch": "Tanınmayan yol seçici `{sel}`: `{tag}` etiketiyle eşleşmiyor",
   "jump.error.invalid_selector": "Tanınmayan yol seçici: {sel}",
-  "jump.error.no_index": "`{tag}` etiketinde {n} numaralı yol yok; işaretli etiketleri görmek için `jump --list` kullanın",
-  "jump.error.not_found": "`{tag}` etiketi bulunamadı; işaretli etiketleri görmek için `jump --list` kullanın",
-  "jump.hint.shell": "Atlamak için kabuk entegrasyonunu kullanın: eval \"$(jump init zsh)\" veya elle cd {path} çalıştırın"
+  "jump.error.no_index": "`{tag}` etiketinde {n} numaralı yol yok; işaretli etiketleri görmek için `jump-rs --list` kullanın",
+  "jump.error.not_found": "`{tag}` etiketi bulunamadı; işaretli etiketleri görmek için `jump-rs --list` kullanın",
+  "jump.hint.shell": "Atlamak için kabuk entegrasyonunu kullanın: eval \"$(jump-rs init zsh)\" veya elle cd {path} çalıştırın"
 }

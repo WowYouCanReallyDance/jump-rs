@@ -3,8 +3,8 @@ use clap_complete::Shell;
 use crate::cli::InitShell;
 use crate::shell;
 
-/// 输出 shell 集成脚本：jump/jp 包装函数（cd 能力）+ 补全脚本，
-/// 一次 `eval "$(jump init <shell>)"` 全部生效。
+/// 输出 shell 集成脚本：jump-rs/jp 包装函数（cd 能力）+ 补全脚本，
+/// 一次 `eval "$(jump-rs init <shell>)"` 全部生效。
 pub fn run(shell: InitShell) {
     if let Some(script) = shell::init::wrapper(shell) {
         print!("{script}");

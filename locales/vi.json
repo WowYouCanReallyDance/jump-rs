@@ -1,6 +1,6 @@
 {
   "cli.about": "Chuyển nhanh đến thư mục cục bộ bằng thẻ gợi nhớ",
-  "cli.arg.mark": "Đánh dấu thư mục bằng thẻ: jump -m <tag> <path>",
+  "cli.arg.mark": "Đánh dấu thư mục bằng thẻ: jump-rs -m <tag> <path>",
   "cli.arg.list": "Hiển thị danh sách thẻ→đường dẫn",
   "cli.arg.tag": "Thẻ gợi nhớ để chuyển đến (tùy chọn #N để chọn đường dẫn thứ N)",
   "cli.arg.selector": "Bộ chọn đường dẫn tường minh (dùng cho tự động hoàn thành): tag#N hoặc #N",
@@ -9,7 +9,7 @@
   "cli.arg.partial": "Các đối số đã nhập",
   "cli.opt.help": "Hiển thị trợ giúp",
   "cli.opt.version": "Hiển thị phiên bản",
-  "cli.sub.init": "Xuất tập lệnh tích hợp shell (hàm bọc jump/jp + tự động hoàn thành)",
+  "cli.sub.init": "Xuất tập lệnh tích hợp shell (hàm bọc jump-rs/jp + tự động hoàn thành)",
   "cli.sub.completion": "Xuất tập lệnh tự động hoàn thành (kèm hoàn thành thẻ động)",
   "cli.sub.help": "Hiển thị thông báo này hoặc trợ giúp của lệnh con",
   "cli.sub.complete": "Truy vấn ứng viên hoàn thành động (dùng nội bộ cho hook shell)",
@@ -21,13 +21,13 @@
   "mark.error.tag_empty": "thẻ không được để trống",
   "mark.error.tag_dash": "thẻ không được bắt đầu bằng `-`: {tag}",
   "mark.error.tag_hash": "thẻ không được chứa `#` (dành riêng cho bộ chọn tag#N): {tag}",
-  "list.empty": "(chưa có thẻ nào; thêm bằng `jump -m <tag> <path>`)",
+  "list.empty": "(chưa có thẻ nào; thêm bằng `jump-rs -m <tag> <path>`)",
   "list.header.tag": "THẺ",
   "list.header.path": "ĐƯỜNG DẪN",
   "list.header.heat": "ĐỘ PHỔ BIẾN",
   "jump.error.selector_mismatch": "Không nhận diện bộ chọn đường dẫn `{sel}`: không khớp với thẻ `{tag}`",
   "jump.error.invalid_selector": "Không nhận diện bộ chọn đường dẫn: {sel}",
-  "jump.error.no_index": "thẻ `{tag}` không có đường dẫn số {n}; dùng `jump --list` để xem các thẻ đã đánh dấu",
-  "jump.error.not_found": "không tìm thấy thẻ `{tag}`; dùng `jump --list` để xem các thẻ đã đánh dấu",
-  "jump.hint.shell": "Dùng tích hợp shell để chuyển: eval \"$(jump init zsh)\", hoặc chạy cd {path} thủ công"
+  "jump.error.no_index": "thẻ `{tag}` không có đường dẫn số {n}; dùng `jump-rs --list` để xem các thẻ đã đánh dấu",
+  "jump.error.not_found": "không tìm thấy thẻ `{tag}`; dùng `jump-rs --list` để xem các thẻ đã đánh dấu",
+  "jump.hint.shell": "Dùng tích hợp shell để chuyển: eval \"$(jump-rs init zsh)\", hoặc chạy cd {path} thủ công"
 }

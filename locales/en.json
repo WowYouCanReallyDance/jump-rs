@@ -1,6 +1,6 @@
 {
   "cli.about": "Quickly jump to local directories using mnemonic tags",
-  "cli.arg.mark": "Mark a directory with a tag: jump -m <tag> <path>",
+  "cli.arg.mark": "Mark a directory with a tag: jump-rs -m <tag> <path>",
   "cli.arg.list": "Show the tag→path list",
   "cli.arg.tag": "Mnemonic tag to jump to (optionally #N to select the Nth path)",
   "cli.arg.selector": "Explicit path selector (used by completion): tag#N or #N",
@@ -9,7 +9,7 @@
   "cli.arg.partial": "Arguments typed so far",
   "cli.opt.help": "Print help",
   "cli.opt.version": "Print version",
-  "cli.sub.init": "Output shell integration script (jump/jp wrapper + completion)",
+  "cli.sub.init": "Output shell integration script (jump-rs/jp wrapper + completion)",
   "cli.sub.completion": "Output completion script (with dynamic tag completion)",
   "cli.sub.help": "Print this message or the help of the given subcommand(s)",
   "cli.sub.complete": "Query dynamic completion candidates (internal shell hook use)",
@@ -21,13 +21,13 @@
   "mark.error.tag_empty": "tag cannot be empty",
   "mark.error.tag_dash": "tag cannot start with `-`: {tag}",
   "mark.error.tag_hash": "tag cannot contain `#` (reserved for path selector tag#N): {tag}",
-  "list.empty": "(no tags yet; add one with `jump -m <tag> <path>`)",
+  "list.empty": "(no tags yet; add one with `jump-rs -m <tag> <path>`)",
   "list.header.tag": "TAG",
   "list.header.path": "PATH",
   "list.header.heat": "HEAT",
   "jump.error.selector_mismatch": "Unrecognized path selector `{sel}`: does not match tag `{tag}`",
   "jump.error.invalid_selector": "Unrecognized path selector: {sel}",
-  "jump.error.no_index": "tag `{tag}` has no path with index {n}; use `jump --list` to see marked tags",
-  "jump.error.not_found": "tag `{tag}` not found; use `jump --list` to see marked tags",
-  "jump.hint.shell": "Use shell integration to jump: eval \"$(jump init zsh)\", or run cd {path} manually"
+  "jump.error.no_index": "tag `{tag}` has no path with index {n}; use `jump-rs --list` to see marked tags",
+  "jump.error.not_found": "tag `{tag}` not found; use `jump-rs --list` to see marked tags",
+  "jump.hint.shell": "Use shell integration to jump: eval \"$(jump-rs init zsh)\", or run cd {path} manually"
 }

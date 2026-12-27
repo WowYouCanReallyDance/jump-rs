@@ -1,6 +1,6 @@
 {
   "cli.about": "Accédez rapidement aux répertoires locaux avec des tags mnémotechniques",
-  "cli.arg.mark": "Marquer un répertoire avec un tag : jump -m <tag> <path>",
+  "cli.arg.mark": "Marquer un répertoire avec un tag : jump-rs -m <tag> <path>",
   "cli.arg.list": "Afficher la liste tag→chemin",
   "cli.arg.tag": "Tag mnémotechnique cible (optionnellement #N pour le N-ième chemin)",
   "cli.arg.selector": "Sélecteur de chemin explicite (utilisé par la complétion) : tag#N ou #N",
@@ -9,7 +9,7 @@
   "cli.arg.partial": "Arguments déjà saisis",
   "cli.opt.help": "Afficher l'aide",
   "cli.opt.version": "Afficher la version",
-  "cli.sub.init": "Afficher le script d'intégration shell (fonctions jump/jp + complétion)",
+  "cli.sub.init": "Afficher le script d'intégration shell (fonctions jump-rs/jp + complétion)",
   "cli.sub.completion": "Afficher le script de complétion (avec complétion dynamique des tags)",
   "cli.sub.help": "Afficher ce message ou l'aide d'une sous-commande",
   "cli.sub.complete": "Interroger les candidats de complétion dynamique (usage interne des hooks shell)",
@@ -21,13 +21,13 @@
   "mark.error.tag_empty": "le tag ne peut pas être vide",
   "mark.error.tag_dash": "le tag ne peut pas commencer par `-` : {tag}",
   "mark.error.tag_hash": "le tag ne peut pas contenir `#` (réservé au sélecteur tag#N) : {tag}",
-  "list.empty": "(aucun tag pour l'instant ; ajoutez-en un avec `jump -m <tag> <path>`)",
+  "list.empty": "(aucun tag pour l'instant ; ajoutez-en un avec `jump-rs -m <tag> <path>`)",
   "list.header.tag": "TAG",
   "list.header.path": "CHEMIN",
   "list.header.heat": "POPULARITÉ",
   "jump.error.selector_mismatch": "Sélecteur de chemin non reconnu `{sel}` : ne correspond pas au tag `{tag}`",
   "jump.error.invalid_selector": "Sélecteur de chemin non reconnu : {sel}",
-  "jump.error.no_index": "le tag `{tag}` n'a pas de chemin d'index {n} ; utilisez `jump --list` pour voir les tags marqués",
-  "jump.error.not_found": "tag `{tag}` introuvable ; utilisez `jump --list` pour voir les tags marqués",
-  "jump.hint.shell": "Utilisez l'intégration shell pour naviguer : eval \"$(jump init zsh)\", ou exécutez cd {path} manuellement"
+  "jump.error.no_index": "le tag `{tag}` n'a pas de chemin d'index {n} ; utilisez `jump-rs --list` pour voir les tags marqués",
+  "jump.error.not_found": "tag `{tag}` introuvable ; utilisez `jump-rs --list` pour voir les tags marqués",
+  "jump.hint.shell": "Utilisez l'intégration shell pour naviguer : eval \"$(jump-rs init zsh)\", ou exécutez cd {path} manuellement"
 }

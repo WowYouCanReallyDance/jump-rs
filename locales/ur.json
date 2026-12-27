@@ -1,6 +1,6 @@
 {
   "cli.about": "یادداشتی ٹیگز کے ذریعے مقامی فولڈرز پر تیزی سے جائیں",
-  "cli.arg.mark": "ٹیگ سے ڈائریکٹری نشان زد کریں: jump -m <tag> <path>",
+  "cli.arg.mark": "ٹیگ سے ڈائریکٹری نشان زد کریں: jump-rs -m <tag> <path>",
   "cli.arg.list": "ٹیگ→پاتھ فہرست دکھائیں",
   "cli.arg.tag": "جانے کے لیے یادداشتی ٹیگ (اختیاری طور پر #N سے Nواں پاتھ منتخب کریں)",
   "cli.arg.selector": "واضح پاتھ منتخب کنندہ (تکمیل کے لیے): tag#N یا #N",
@@ -9,7 +9,7 @@
   "cli.arg.partial": "اب تک درج کردہ دلائل",
   "cli.opt.help": "مدد دکھائیں",
   "cli.opt.version": "ورژن دکھائیں",
-  "cli.sub.init": "shell integration اسکرپٹ آؤٹ پٹ کریں (jump/jp ریپر + تکمیل)",
+  "cli.sub.init": "shell integration اسکرپٹ آؤٹ پٹ کریں (jump-rs/jp ریپر + تکمیل)",
   "cli.sub.completion": "تکمیلی اسکرپٹ آؤٹ پٹ کریں (متحرک ٹیگ تکمیل کے ساتھ)",
   "cli.sub.help": "یہ پیغام یا ذیلی کمانڈ کی مدد دکھائیں",
   "cli.sub.complete": "متحرک تکمیلی امیدواروں سے استفسار کریں (shell hooks کا اندرونی استعمال)",
@@ -21,13 +21,13 @@
   "mark.error.tag_empty": "ٹیگ خالی نہیں ہو سکتا",
   "mark.error.tag_dash": "ٹیگ `-` سے شروع نہیں ہو سکتا: {tag}",
   "mark.error.tag_hash": "ٹیگ میں `#` نہیں ہو سکتا (tag#N منتخب کنندہ کے لیے مخصوص): {tag}",
-  "list.empty": "(ابھی کوئی ٹیگ نہیں؛ `jump -m <tag> <path>` سے شامل کریں)",
+  "list.empty": "(ابھی کوئی ٹیگ نہیں؛ `jump-rs -m <tag> <path>` سے شامل کریں)",
   "list.header.tag": "ٹیگ",
   "list.header.path": "پاتھ",
   "list.header.heat": "مقبولیت",
   "jump.error.selector_mismatch": "نامعلوم پاتھ منتخب کنندہ `{sel}`: ٹیگ `{tag}` سے میل نہیں کھاتا",
   "jump.error.invalid_selector": "نامعلوم پاتھ منتخب کنندہ: {sel}",
-  "jump.error.no_index": "ٹیگ `{tag}` میں {n} نمبر کا پاتھ نہیں؛ نشان زد ٹیگ دیکھنے کے لیے `jump --list` استعمال کریں",
-  "jump.error.not_found": "ٹیگ `{tag}` نہیں ملا؛ نشان زد ٹیگ دیکھنے کے لیے `jump --list` استعمال کریں",
-  "jump.hint.shell": "جانے کے لیے shell integration استعمال کریں: eval \"$(jump init zsh)\"، یا دستی طور پر cd {path} چلائیں"
+  "jump.error.no_index": "ٹیگ `{tag}` میں {n} نمبر کا پاتھ نہیں؛ نشان زد ٹیگ دیکھنے کے لیے `jump-rs --list` استعمال کریں",
+  "jump.error.not_found": "ٹیگ `{tag}` نہیں ملا؛ نشان زد ٹیگ دیکھنے کے لیے `jump-rs --list` استعمال کریں",
+  "jump.hint.shell": "جانے کے لیے shell integration استعمال کریں: eval \"$(jump-rs init zsh)\"، یا دستی طور پر cd {path} چلائیں"
 }

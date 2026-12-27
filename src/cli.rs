@@ -4,9 +4,9 @@ use crate::i18n::t;
 
 /// 用助记词 tag 快速跳转本地目录
 #[derive(Parser, Debug)]
-#[command(name = "jump", version, about, long_about = None)]
+#[command(name = "jump-rs", version, about, long_about = None)]
 pub struct Cli {
-    /// 用 tag 标记目录：jump -m <tag> <path>
+    /// 用 tag 标记目录：jump-rs -m <tag> <path>
     #[arg(short = 'm', long = "mark", value_names = ["TAG", "PATH"], num_args = 2)]
     pub mark: Option<Vec<String>>,
 
@@ -32,7 +32,7 @@ pub struct Cli {
 
 #[derive(Subcommand, Debug)]
 pub enum Command {
-    /// 输出 shell 集成脚本（jump/jp 包装函数 + 补全）
+    /// 输出 shell 集成脚本（jump-rs/jp 包装函数 + 补全）
     Init {
         /// 目标 shell
         shell: InitShell,

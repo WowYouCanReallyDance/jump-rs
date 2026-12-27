@@ -1,6 +1,6 @@
 {
   "cli.about": "Salte rapidamente para diretórios locais usando tags mnemônicas",
-  "cli.arg.mark": "Marcar um diretório com uma tag: jump -m <tag> <path>",
+  "cli.arg.mark": "Marcar um diretório com uma tag: jump-rs -m <tag> <path>",
   "cli.arg.list": "Mostrar a lista tag→caminho",
   "cli.arg.tag": "Tag mnemônica de destino (opcionalmente #N para o N-ésimo caminho)",
   "cli.arg.selector": "Seletor de caminho explícito (usado pela conclusão): tag#N ou #N",
@@ -9,7 +9,7 @@
   "cli.arg.partial": "Argumentos digitados até agora",
   "cli.opt.help": "Mostrar a ajuda",
   "cli.opt.version": "Mostrar a versão",
-  "cli.sub.init": "Mostrar o script de integração com shell (funções jump/jp + conclusão)",
+  "cli.sub.init": "Mostrar o script de integração com shell (funções jump-rs/jp + conclusão)",
   "cli.sub.completion": "Mostrar o script de conclusão (com conclusão dinâmica de tags)",
   "cli.sub.help": "Mostrar esta mensagem ou a ajuda de um subcomando",
   "cli.sub.complete": "Consultar candidatos de conclusão dinâmica (uso interno dos hooks de shell)",
@@ -21,13 +21,13 @@
   "mark.error.tag_empty": "a tag não pode ficar vazia",
   "mark.error.tag_dash": "a tag não pode começar com `-`: {tag}",
   "mark.error.tag_hash": "a tag não pode conter `#` (reservado para o seletor tag#N): {tag}",
-  "list.empty": "(nenhuma tag ainda; adicione uma com `jump -m <tag> <path>`)",
+  "list.empty": "(nenhuma tag ainda; adicione uma com `jump-rs -m <tag> <path>`)",
   "list.header.tag": "TAG",
   "list.header.path": "CAMINHO",
   "list.header.heat": "POPULARIDADE",
   "jump.error.selector_mismatch": "Seletor de caminho não reconhecido `{sel}`: não corresponde à tag `{tag}`",
   "jump.error.invalid_selector": "Seletor de caminho não reconhecido: {sel}",
-  "jump.error.no_index": "a tag `{tag}` não tem um caminho com índice {n}; use `jump --list` para ver as tags marcadas",
-  "jump.error.not_found": "tag `{tag}` não encontrada; use `jump --list` para ver as tags marcadas",
-  "jump.hint.shell": "Use a integração com shell para saltar: eval \"$(jump init zsh)\", ou execute cd {path} manualmente"
+  "jump.error.no_index": "a tag `{tag}` não tem um caminho com índice {n}; use `jump-rs --list` para ver as tags marcadas",
+  "jump.error.not_found": "tag `{tag}` não encontrada; use `jump-rs --list` para ver as tags marcadas",
+  "jump.hint.shell": "Use a integração com shell para saltar: eval \"$(jump-rs init zsh)\", ou execute cd {path} manualmente"
 }

@@ -1,68 +1,85 @@
-//! `jump init <shell>` 输出的包装函数部分（命令模块会追加补全脚本）。
+//! `jump-rs init <shell>` 输出的包装函数部分（命令模块会追加补全脚本）。
 //!
-//! 子进程无法改变父 shell 的 cwd，因此包装函数拦截 `jump|jp <tag>`，
-//! 改为 `cd $(jump --print <tag>)`，其余命令（mark/list/init/completion）原样转发。
-//! `jp` 定义为转发到 `jump` 的函数，两者能力完全一致。
+//! 子进程无法改变父 shell 的 cwd，因此包装函数拦截 `jump-rs|jp <tag>`，
+//! 改为 `cd $(jump-rs --print <tag>)`，其余命令（mark/list/init/completion）原样转发。
+//! `jp` 定义为转发到 `jump-rs` 的短命令，两者能力完全一致。
 
 use crate::cli::InitShell;
 
 pub fn wrapper(shell: InitShell) -> Option<&'static str> {
     match shell {
-        InitShell::Sh | InitShell::Bash | InitShell::Zsh | InitShell::Ksh => Some(POSIX),
+        InitShell::Sh | InitShell::Ksh => Some(POSIX_ALIAS),
+        InitShell::Bash | InitShell::Zsh => Some(POSIX_FUNC),
         InitShell::Fish => Some(FISH),
         InitShell::Csh => Some(CSH),
         InitShell::Powershell => Some(POWERSHELL),
     }
 }
 
-/// sh / bash / zsh / ksh 共用的 POSIX 包装。
-const POSIX: &str = r#"# jump shell integration
-jump() {
+/// bash / zsh：函数名支持连字符，直接定义 `jump-rs`。
+const POSIX_FUNC: &str = r#"# jump-rs shell integration
+jump-rs() {
   case "$1" in
-    init|completion|-*) command jump "$@"; return ;;
+    init|completion|-*) command jump-rs "$@"; return ;;
   esac
   if [ $# -gt 0 ]; then
-    dir=$(command jump --print "$@") || return $?
+    dir=$(command jump-rs --print "$@") || return $?
     if [ -n "$dir" ]; then cd "$dir" || return; return 0; fi
   fi
-  command jump "$@"
+  command jump-rs "$@"
 }
-jp() { jump "$@"; }
+jp() { jump-rs "$@"; }
 "#;
 
-const FISH: &str = r#"# jump shell integration
-function jump
+/// sh / ksh：POSIX 函数名不允许连字符，使用 `jump_rs` 函数 + `jump-rs` 别名。
+const POSIX_ALIAS: &str = r#"# jump-rs shell integration
+jump_rs() {
+  case "$1" in
+    init|completion|-*) command jump-rs "$@"; return ;;
+  esac
+  if [ $# -gt 0 ]; then
+    dir=$(command jump-rs --print "$@") || return $?
+    if [ -n "$dir" ]; then cd "$dir" || return; return 0; fi
+  fi
+  command jump-rs "$@"
+}
+alias jump-rs='jump_rs'
+jp() { jump_rs "$@"; }
+"#;
+
+const FISH: &str = r#"# jump-rs shell integration
+function jump-rs
     if test (count $argv) -gt 0
         and not string match -qr '^-' -- $argv[1]
         and not contains -- $argv[1] init completion
-        set -l dir (command jump --print $argv 2>/dev/null)
+        set -l dir (command jump-rs --print $argv 2>/dev/null)
         if test -n "$dir"
             cd "$dir"
             return
         end
     end
-    command jump $argv
+    command jump-rs $argv
 end
 
 function jp
-    jump $argv
+    jump-rs $argv
 end
 "#;
 
-const CSH: &str = r#"# jump shell integration (csh)
-# 仅支持跳转；标记/列表请直接使用 `command jump -m ...` / `command jump -l`
-alias jump 'cd `command jump --print \!*`'
-alias jp 'jump \!*'
+const CSH: &str = r#"# jump-rs shell integration (csh)
+# 仅支持跳转；标记/列表请直接使用 `command jump-rs -m ...` / `command jump-rs -l`
+alias jump-rs 'cd `command jump-rs --print \!*`'
+alias jp 'jump-rs \!*'
 "#;
 
-const POWERSHELL: &str = r#"# jump shell integration (powershell)
-function jump {
+const POWERSHELL: &str = r#"# jump-rs shell integration (powershell)
+function jump-rs {
     param([Parameter(ValueFromRemainingArguments = $true)] $Args)
     if ($Args.Count -ge 1 -and $Args[0] -notmatch '^-' -and $Args[0] -notin @('init', 'completion')) {
-        $dir = & jump --print @Args 2>$null
+        $dir = & jump-rs --print @Args 2>$null
         if ($LASTEXITCODE -eq 0 -and $dir) { Set-Location $dir; return }
     }
-    & jump @Args
+    & jump-rs @Args
 }
-Set-Alias -Name jp -Value jump
+Set-Alias -Name jp -Value jump-rs
 "#;
