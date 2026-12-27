@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "用助记词 tag 快速跳转本地目录的 CLI 工具"
-license = "MIT"
+license = "MIT OR Apache-2.0"
 
 [dependencies]
 # CLI 与补全
