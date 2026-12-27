@@ -1,0 +1,30 @@
+[package]
+name = "jump"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "用助记词 tag 快速跳转本地目录的 CLI 工具"
+license = "MIT"
+
+[dependencies]
+# CLI 与补全
+clap = { version = "4.6", features = ["derive"] }
+clap_complete = "4.6"
+# 异步运行时
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "fs"] }
+# 配置
+clapfig = { version = "0.28", default-features = false, features = ["derive"] }
+# 序列化（数据存储）
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# 错误处理
+thiserror = "2"
+# 平台目录
+dirs = "6"
+# 列表展示
+comfy-table = "7"
+
+[dev-dependencies]
+tempfile = "3"
+assert_cmd = "2"
+predicates = "3"
