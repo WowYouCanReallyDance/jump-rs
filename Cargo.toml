@@ -6,7 +6,6 @@ rust-version = "1.85"
 description = "Jump to a directory using your mnemonic — automatic `cd`."
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/WowYouCanReallyDance/jump-rs"
-homepage = "https://github.com/WowYouCanReallyDance/jump-rs"
 readme = "README.md"
 keywords = ["cli", "auto-cd", "directory", "jump"]
 categories = ["command-line-utilities"]
