@@ -3,9 +3,17 @@ name = "jump-rs"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "用助记词 tag 快速跳转本地目录的 CLI 工具"
+description = "Jump to a directory using your mnemonic — automatic `cd`."
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/WowYouCanReallyDance/jump-rs"
+homepage = "https://github.com/WowYouCanReallyDance/jump-rs"
+readme = "README.md"
+keywords = ["cli", "auto-cd", "directory", "jump"]
+categories = ["command-line-utilities"]
+
+[[bin]]
+name = "jump-rs"
+path = "src/main.rs"
 
 [dependencies]
 # CLI 与补全
