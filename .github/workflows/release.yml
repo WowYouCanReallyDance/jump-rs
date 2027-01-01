@@ -260,9 +260,14 @@ jobs:
       - name: Build .deb
         run: cargo deb --target ${{ matrix.target }} --no-strip -- --locked
       - name: Build .rpm
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
         run: |
           cargo build --locked --profile prod --target ${{ matrix.target }} --bin jump-rs
-          cargo generate-rpm --target ${{ matrix.target }} --profile prod
+          # RPM 的 Version 字段不允许连字符（预发布 0.1.4-rc -> 0.1.4_rc）
+          rpm_version="${VERSION//-/_}"
+          cargo generate-rpm --target ${{ matrix.target }} --profile prod \
+            --set-metadata "version = \"${rpm_version}\""
       - name: Collect package files
         run: |
           mkdir -p dist

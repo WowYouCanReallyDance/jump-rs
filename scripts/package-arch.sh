@@ -12,11 +12,13 @@ sha_x86="$(sha256_of "$(asset_name linux-amd64)")"
 sha_arm="$(sha256_of "$(asset_name linux-arm64)")"
 src_x86="${RELEASE_URL}/$(asset_name linux-amd64)"
 src_arm="${RELEASE_URL}/$(asset_name linux-arm64)"
+# Arch 的 pkgver 不允许包含连字符（预发布后缀 0.1.4-rc -> 0.1.4.rc）
+pkgver="${VERSION//-/.}"
 
 cat > "$out/PKGBUILD" <<EOF
 # Maintainer: WowYouCanReallyDance <58836792+WowYouCanReallyDance@users.noreply.github.com>
 pkgname=jump-rs-bin
-pkgver=${VERSION}
+pkgver=${pkgver}
 pkgrel=1
 pkgdesc="Jump to a directory using your mnemonic tag (prebuilt binary)"
 arch=('x86_64' 'aarch64')
