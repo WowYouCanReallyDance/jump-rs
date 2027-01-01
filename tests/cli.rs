@@ -9,6 +9,22 @@ fn jump(home: &Path) -> Command {
     cmd
 }
 
+/// 与二进制 `paths::resolve` 保持一致：Windows 的 canonicalize 会带 `\\?\` 前缀，比较前去掉。
+fn canonical(path: &Path) -> std::path::PathBuf {
+    let canon = std::fs::canonicalize(path).unwrap();
+    #[cfg(windows)]
+    {
+        let text = canon.to_string_lossy();
+        if let Some(rest) = text.strip_prefix(r"\\?\")
+            && !rest.starts_with(r"UNC\")
+            && rest.as_bytes().get(1) == Some(&b':')
+        {
+            return std::path::PathBuf::from(rest);
+        }
+    }
+    canon
+}
+
 #[test]
 fn cli_output_respects_locale() {
     let tmp = tempfile::tempdir().unwrap();
@@ -234,8 +250,8 @@ fn print_with_selector_targets_nth_path() {
     let b = tmp.path().join("b");
     std::fs::create_dir_all(&a).unwrap();
     std::fs::create_dir_all(&b).unwrap();
-    let a = std::fs::canonicalize(&a).unwrap();
-    let b = std::fs::canonicalize(&b).unwrap();
+    let a = canonical(&a);
+    let b = canonical(&b);
 
     // 单段形式：hack#1 = 热度降序第二个 = b（编号从 0 起）
     jump(tmp.path())
