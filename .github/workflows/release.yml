@@ -754,7 +754,8 @@ jobs:
             dnf install -y -q jump-rs
             bash /scripts/smoke-test.sh /usr/bin/jump-rs
           '
-          curl -fsSL https://wowyoucanreallydance.github.io/jump-rs/ports/sysutils/jump-rs/Portfile | grep -Eq "^version[[:space:]]+${{ needs.validate.outputs.version }}"
+          portfile="$(curl -fsSL https://wowyoucanreallydance.github.io/jump-rs/ports/sysutils/jump-rs/Portfile)"
+          grep -Eq "^version[[:space:]]+${{ needs.validate.outputs.version }}" <<< "$portfile"
       - name: Verify AUR package
         run: |
           docker run --rm -v "$PWD/scripts:/scripts:ro" archlinux:base-devel bash -c '

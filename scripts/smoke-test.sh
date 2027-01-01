@@ -42,9 +42,11 @@ done
 mkdir -p "$work/a" "$work/b"
 "$bin" -m work "$work/a" >/dev/null || fail "mark a"
 "$bin" -m work "$work/b" >/dev/null || fail "mark b"
-"$bin" --list | grep -q 'work' || fail "--list 缺少 work"
+list_out="$("$bin" --list)" || fail "--list"
+[[ "$list_out" == *work* ]] || fail "--list 缺少 work"
 "$bin" --print work >/dev/null || fail "--print work"
 "$bin" --print 'work#1' >/dev/null || fail "--print work#1"
-"$bin" __complete w | grep -q '^work' || fail "__complete 缺少 work"
+comp_out="$("$bin" __complete w)" || fail "__complete"
+[[ "$comp_out" == work* ]] || fail "__complete 缺少 work"
 
 echo "smoke-test OK: $bin"

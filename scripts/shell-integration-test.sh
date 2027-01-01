@@ -54,7 +54,8 @@ eval "\$(jump-rs init $shell)"
 cd "$work" || exit 10
 jump-rs -m $tag "$work/a" >/dev/null || exit 11
 if [ -f marker.txt ]; then exit 12; fi
-jump-rs --list | grep -q $tag || exit 13
+list_out="\$(jump-rs --list)" || exit 13
+case "\$list_out" in *$tag*) ;; *) exit 13 ;; esac
 if [ -f marker.txt ]; then exit 14; fi
 jump-rs $tag || exit 15
 if [ ! -f marker.txt ]; then exit 16; fi
@@ -72,7 +73,8 @@ jump-rs init fish | source
 cd "$work"; or exit 10
 jump-rs -m $tag "$work/a" >/dev/null; or exit 11
 if test -f marker.txt; exit 12; end
-jump-rs --list | grep -q $tag; or exit 13
+jump-rs --list > list_out.txt; or exit 13
+grep -q $tag list_out.txt; or exit 13
 if test -f marker.txt; exit 14; end
 jump-rs $tag; or exit 15
 if not test -f marker.txt; exit 16; end
@@ -90,7 +92,9 @@ eval "\`jump-rs init csh\`"
 cd "$work"
 command jump-rs -m $tag "$work/a" > /dev/null
 if ( -f marker.txt ) exit 12
-command jump-rs --list | grep -q $tag
+command jump-rs --list > list_out.txt
+if ( \$status != 0 ) exit 13
+grep -q $tag list_out.txt
 if ( \$status != 0 ) exit 13
 if ( -f marker.txt ) exit 14
 jump-rs $tag
