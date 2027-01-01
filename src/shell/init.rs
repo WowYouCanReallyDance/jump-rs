@@ -68,8 +68,9 @@ end
 "#;
 
 /// csh：输出必须保持单行（csh 的 eval 会把多行输出合并成一行，注释行会吞掉后续命令）。
-/// 仅支持跳转；标记/列表请直接使用 `command jump-rs -m ...` / `command jump-rs -l`。
-const CSH: &str = r#"alias jump-rs 'cd `command jump-rs --print \!*`'; alias jp 'jump-rs \!*'
+/// 仅支持跳转；标记/列表请直接使用 `\jump-rs -m ...` / `\jump-rs -l`。
+/// 用 `\jump-rs`（反斜杠引用）阻止别名递归展开，兼容没有 `command` 内建的 bsd-csh。
+const CSH: &str = r#"alias jump-rs 'cd `\jump-rs --print \!*`'; alias jp 'jump-rs \!*'
 "#;
 
 const POWERSHELL: &str = r#"# jump-rs shell integration (powershell)

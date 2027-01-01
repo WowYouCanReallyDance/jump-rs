@@ -93,9 +93,9 @@ test_csh() {
   cat > "$script" <<EOF
 eval "\`jump-rs init csh\`"
 cd "$work"
-command jump-rs -m $tag "$work/a" > /dev/null
+\\jump-rs -m $tag "$work/a" > /dev/null
 if ( -f marker.txt ) exit 12
-command jump-rs --list > list_out.txt
+\\jump-rs --list > list_out.txt
 if ( \$status != 0 ) exit 13
 grep -q $tag list_out.txt
 if ( \$status != 0 ) exit 13
