@@ -6,7 +6,8 @@ source "$(dirname "$0")/common.sh"
 
 out="${1:?usage: package-winget.sh <out_dir>}"
 pkg_id="WowYouCanReallyDance.JumpRs"
-schema="1.12.0"
+# 使用 1.10.0 schema：兼容较旧的 winget CLI（1.12.0 schema 在旧版 winget 中会触发 schema header 警告）
+schema="1.10.0"
 dir="$out/manifests/w/WowYouCanReallyDance/JumpRs/${VERSION}"
 mkdir -p "$dir"
 

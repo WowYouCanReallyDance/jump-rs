@@ -410,7 +410,15 @@ jobs:
           path: meta
       - name: Test Homebrew formula
         run: |
-          brew install --formula ./meta/homebrew/Formula/jump-rs.rb
+          # 用本地 git tap 安装（现代 Homebrew 不支持直接 brew install ./formula.rb）
+          tap_repo="$(mktemp -d)"
+          mkdir -p "$tap_repo/Formula"
+          cp meta/homebrew/Formula/jump-rs.rb "$tap_repo/Formula/jump-rs.rb"
+          git -C "$tap_repo" init -q
+          git -C "$tap_repo" add -A
+          git -C "$tap_repo" -c user.name=ci -c user.email=ci@example.com commit -qm "jump-rs formula"
+          brew tap --custom-remote wowyoucanreallydance/jump-rs "file://$tap_repo"
+          brew install wowyoucanreallydance/jump-rs/jump-rs
           bash scripts/smoke-test.sh "$(command -v jump-rs)"
 
   test-manifests-windows:

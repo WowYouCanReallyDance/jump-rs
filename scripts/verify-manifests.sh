@@ -84,7 +84,7 @@ if not errors:
         check(f"InstallerSha256: {sums.get(name)}" in inst, f"winget {arch} sha256 不一致")
     locale = open(os.path.join(wdir, f"{pkg_id}.locale.en-US.yaml"), encoding="utf-8").read()
     check(f"PackageIdentifier: {pkg_id}" in locale, "winget locale PackageIdentifier 不一致")
-    check("ManifestVersion: 1.12.0" in locale, "winget ManifestVersion 不一致")
+    check("ManifestVersion: 1.10.0" in locale, "winget ManifestVersion 不一致")
 
 if errors:
     for err in errors:
