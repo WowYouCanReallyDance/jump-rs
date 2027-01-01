@@ -26,7 +26,7 @@ fn strip_verbatim(path: PathBuf) -> PathBuf {
         && !rest.starts_with(r"UNC\")
         && rest.as_bytes().get(1) == Some(&b':')
     {
-        return PathBuf::from(rest.into_owned());
+        return PathBuf::from(rest);
     }
     path
 }
