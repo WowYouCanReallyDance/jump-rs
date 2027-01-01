@@ -49,8 +49,12 @@ async fn run(cli: Cli) -> AppResult<()> {
     }
 
     if let Some(mut args) = cli.mark {
-        let path = args.pop().expect(i18n::t("main.mark_args"));
-        let tag = args.pop().expect(i18n::t("main.mark_args"));
+        let path = args
+            .pop()
+            .unwrap_or_else(|| panic!("{}", i18n::t("main.mark_args")));
+        let tag = args
+            .pop()
+            .unwrap_or_else(|| panic!("{}", i18n::t("main.mark_args")));
         return commands::mark::run(&tag, Path::new(&path), &mut store, &cfg).await;
     }
 

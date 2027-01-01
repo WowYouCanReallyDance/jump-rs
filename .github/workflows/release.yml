@@ -1,0 +1,808 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 1. 入口校验：tag 格式 / 版本号与 Cargo.toml 一致 / 分支归属
+  # ---------------------------------------------------------------------------
+  validate:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      channel: ${{ steps.v.outputs.channel }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+      profile: ${{ steps.v.outputs.profile }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Fetch dev and main
+        run: |
+          git fetch --no-tags origin \
+            +refs/heads/dev:refs/remotes/origin/dev \
+            +refs/heads/main:refs/remotes/origin/main
+      - name: Validate release tag
+        id: v
+        run: bash scripts/validate-release.sh "$GITHUB_REF_NAME"
+
+  # ---------------------------------------------------------------------------
+  # 2. 6 平台构建 + 按通道逐层加严的测试
+  #    dev: 单元测试 + 冒烟
+  #    alpha+: 全量集成测试（真实 shell 加载 init 脚本验证 wrapper）
+  #    beta+: 原生端到端测试（安装脚本、升级、边界场景、回归用例集）
+  # ---------------------------------------------------------------------------
+  build:
+    needs: validate
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os_arch: macos-arm64
+            target: aarch64-apple-darwin
+            runner: macos-15
+            archive: tar.gz
+            crt_static: false
+            shells: "bash zsh sh ksh csh"
+          - os_arch: macos-amd64
+            target: x86_64-apple-darwin
+            runner: macos-15
+            archive: tar.gz
+            crt_static: false
+            shells: "bash zsh sh ksh csh"
+          - os_arch: linux-amd64
+            target: x86_64-unknown-linux-musl
+            runner: ubuntu-24.04
+            archive: tar.gz
+            crt_static: false
+            shells: "bash zsh fish sh ksh csh powershell"
+          - os_arch: linux-arm64
+            target: aarch64-unknown-linux-musl
+            runner: ubuntu-24.04-arm
+            archive: tar.gz
+            crt_static: false
+            shells: "bash zsh fish sh ksh csh powershell"
+          - os_arch: windows-amd64
+            target: x86_64-pc-windows-msvc
+            runner: windows-2025
+            archive: zip
+            crt_static: true
+            shells: "powershell bash"
+          - os_arch: windows-arm64
+            target: aarch64-pc-windows-msvc
+            runner: windows-11-arm
+            archive: zip
+            crt_static: true
+            shells: "powershell bash"
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Rust toolchain
+        shell: bash
+        run: |
+          rustup show
+          rustup target add ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: build-${{ matrix.target }}-${{ needs.validate.outputs.profile }}
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq musl-tools
+      - name: Install Linux shell test dependencies
+        if: runner.os == 'Linux' && needs.validate.outputs.channel != 'dev'
+        run: |
+          sudo apt-get install -y -qq zsh fish tcsh ksh
+          command -v csh >/dev/null || sudo ln -sf "$(command -v tcsh)" /usr/local/bin/csh
+      - name: Enable Rosetta for macOS x86_64 cross build
+        if: matrix.target == 'x86_64-apple-darwin'
+        run: |
+          if ! arch -x86_64 /usr/bin/true 2>/dev/null; then
+            sudo softwareupdate --install-rosetta --agree-to-license
+          fi
+      - name: Build
+        shell: bash
+        env:
+          PROFILE: ${{ needs.validate.outputs.profile }}
+          TARGET: ${{ matrix.target }}
+          CRT_STATIC: ${{ matrix.crt_static }}
+        run: |
+          if [ "$CRT_STATIC" = "true" ]; then
+            export RUSTFLAGS="-C target-feature=+crt-static"
+          fi
+          cargo build --locked --profile "$PROFILE" --target "$TARGET" --bin jump-rs
+      - name: Locate binary
+        shell: bash
+        env:
+          PROFILE: ${{ needs.validate.outputs.profile }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          profile_dir="debug"
+          if [ "$PROFILE" != "dev" ]; then
+            profile_dir="prod"
+          fi
+          bin="target/$TARGET/$profile_dir/jump-rs"
+          if [ -f "$bin.exe" ]; then
+            bin="$bin.exe"
+          fi
+          echo "JUMP_BIN=$bin" >> "$GITHUB_ENV"
+      - name: Unit tests
+        shell: bash
+        env:
+          PROFILE: ${{ needs.validate.outputs.profile }}
+          TARGET: ${{ matrix.target }}
+        run: cargo test --locked --profile "$PROFILE" --target "$TARGET" --bin jump-rs
+      - name: Integration tests (alpha+)
+        if: needs.validate.outputs.channel != 'dev'
+        shell: bash
+        env:
+          PROFILE: ${{ needs.validate.outputs.profile }}
+          TARGET: ${{ matrix.target }}
+        run: cargo test --locked --profile "$PROFILE" --target "$TARGET"
+      - name: Smoke test
+        shell: bash
+        run: bash scripts/smoke-test.sh "$JUMP_BIN"
+      - name: Shell integration tests (alpha+)
+        if: needs.validate.outputs.channel != 'dev'
+        shell: bash
+        run: bash scripts/shell-integration-test.sh "$JUMP_BIN" ${{ matrix.shells }}
+      - name: E2E tests (beta+)
+        if: needs.validate.outputs.channel == 'beta' || needs.validate.outputs.channel == 'rc' || needs.validate.outputs.channel == 'stable'
+        shell: bash
+        run: bash scripts/e2e-test.sh "$JUMP_BIN"
+      - name: Package archive
+        shell: bash
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+          OS_ARCH: ${{ matrix.os_arch }}
+          ARCHIVE: ${{ matrix.archive }}
+        run: |
+          name="jump-rs-v${VERSION}-${OS_ARCH}"
+          stage="dist/${name}"
+          mkdir -p "$stage"
+          cp "$JUMP_BIN" "$stage/"
+          if [ "$ARCHIVE" = "zip" ]; then
+            pwsh -NoProfile -Command "Compress-Archive -Path '${stage}/jump-rs.exe' -DestinationPath 'dist/${name}.zip' -Force"
+          else
+            tar -czf "dist/${name}.tar.gz" -C "$stage" jump-rs
+          fi
+          ls -la dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: archive-${{ matrix.os_arch }}
+          path: dist/jump-rs-v${{ needs.validate.outputs.version }}-${{ matrix.os_arch }}.${{ matrix.archive }}
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # 3. 创建 GitHub Release（预发布为 Prerelease，不标 Latest；正式版为 Latest）
+  # ---------------------------------------------------------------------------
+  release:
+    needs: [validate, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: archive-*
+          path: dist
+          merge-multiple: true
+      - name: Generate SHA256SUMS
+        run: |
+          cd dist
+          sha256sum jump-rs-v* > SHA256SUMS
+          cat SHA256SUMS
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.validate.outputs.version }}
+          PRERELEASE: ${{ needs.validate.outputs.prerelease }}
+        run: |
+          args=(--title "jump-rs v${VERSION}" --notes "jump-rs ${TAG}")
+          if [ "$PRERELEASE" = "true" ]; then
+            args+=(--prerelease --latest=false)
+          else
+            args+=(--latest)
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* "${args[@]}"
+          fi
+
+  # ---------------------------------------------------------------------------
+  # 4. 包体构建（rc / stable）：.deb 与 .rpm
+  # ---------------------------------------------------------------------------
+  packages:
+    needs: [validate, release]
+    if: needs.validate.outputs.channel == 'rc' || needs.validate.outputs.channel == 'stable'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            target: x86_64-unknown-linux-musl
+            os_arch: linux-amd64
+          - runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+            os_arch: linux-arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Rust toolchain
+        run: |
+          rustup show
+          rustup target add ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: packages-${{ matrix.target }}
+      - uses: taiki-e/install-action@3e258e9f8bebcb4a8b78db183a4c155b8469827b # v2.91.15
+        with:
+          tool: cargo-deb
+      - name: Install packaging dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq musl-tools dpkg-dev
+          cargo install --locked cargo-generate-rpm
+      - name: Build .deb
+        run: cargo deb --target ${{ matrix.target }} --no-strip -- --locked
+      - name: Build .rpm
+        run: |
+          cargo build --locked --profile prod --target ${{ matrix.target }} --bin jump-rs
+          cargo generate-rpm --target ${{ matrix.target }} --profile prod
+      - name: Collect package files
+        run: |
+          mkdir -p dist
+          find target -name 'jump-rs_*.deb' -exec cp {} dist/ \;
+          find target -name 'jump-rs-*.rpm' -exec cp {} dist/ \;
+          ls -la dist
+          test -n "$(ls dist/*.deb)" || { echo "::error::未生成 .deb"; exit 1; }
+          test -n "$(ls dist/*.rpm)" || { echo "::error::未生成 .rpm"; exit 1; }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages-${{ matrix.os_arch }}
+          path: dist/*
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # 5. 生成各渠道包体清单（rc / stable）：Homebrew / Scoop / winget / Arch / MacPorts
+  # ---------------------------------------------------------------------------
+  packages-meta:
+    needs: [validate, release]
+    if: needs.validate.outputs.channel == 'rc' || needs.validate.outputs.channel == 'stable'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Download release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir -p dist
+          gh release download "$TAG" --dir dist
+          ls -la dist
+      - name: Generate manifests
+        env:
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.validate.outputs.version }}
+          DIST_DIR: dist
+        run: |
+          bash scripts/package-homebrew.sh out/homebrew
+          bash scripts/package-scoop.sh out/scoop
+          bash scripts/package-winget.sh out/winget
+          bash scripts/package-arch.sh out/arch
+          bash scripts/package-macports.sh out/macports
+          bash scripts/verify-manifests.sh dist out/homebrew out/scoop out/winget
+      - name: Generate .SRCINFO in Arch container
+        run: |
+          docker run --rm -v "$PWD/out/arch:/pkg" archlinux:base-devel bash -c '
+            set -euo pipefail
+            pacman -Sy --noconfirm --needed shadow >/dev/null
+            useradd -m builder
+            chown -R builder:builder /pkg
+            runuser -u builder -- env HOME=/home/builder bash -c "cd /pkg && makepkg --printsrcinfo" > /pkg/.SRCINFO
+          '
+          cat out/arch/.SRCINFO
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: meta
+          path: out
+          include-hidden-files: true
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # 6. 包体安装测试（rc 级要求，stable 复用）
+  # ---------------------------------------------------------------------------
+  test-packages-linux:
+    needs: [validate, release, packages]
+    if: needs.validate.outputs.channel == 'rc' || needs.validate.outputs.channel == 'stable'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            os_arch: linux-amd64
+          - runner: ubuntu-24.04-arm
+            os_arch: linux-arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages-${{ matrix.os_arch }}
+          path: pkg
+      - name: Test .deb in Debian/Ubuntu containers
+        run: |
+          deb="$(ls pkg/jump-rs_*.deb)"
+          bash scripts/test-deb-container.sh "$deb" debian:bookworm
+          bash scripts/test-deb-container.sh "$deb" ubuntu:24.04
+      - name: Test .rpm in Rocky/Fedora containers
+        run: |
+          rpm="$(ls pkg/jump-rs-*.rpm)"
+          bash scripts/test-rpm-container.sh "$rpm" rockylinux:9
+          bash scripts/test-rpm-container.sh "$rpm" fedora:latest
+
+  test-arch:
+    needs: [validate, release, packages-meta]
+    if: needs.validate.outputs.channel == 'rc' || needs.validate.outputs.channel == 'stable'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: meta
+          path: meta
+      - name: Test jump-rs-bin in Arch container
+        run: bash scripts/test-arch-container.sh meta/arch
+
+  test-docker:
+    needs: [validate, release]
+    if: needs.validate.outputs.channel == 'rc' || needs.validate.outputs.channel == 'stable'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+          - runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Download release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir -p dist
+          gh release download "$TAG" --pattern 'jump-rs-v*-linux-*.tar.gz' --dir dist
+      - name: Build and test Docker image
+        run: |
+          bash scripts/prepare-docker-context.sh dist ctx
+          bash scripts/test-docker-image.sh ctx
+
+  test-brew:
+    needs: [validate, release, packages-meta]
+    if: needs.validate.outputs.channel == 'rc' || needs.validate.outputs.channel == 'stable'
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: meta
+          path: meta
+      - name: Test Homebrew formula
+        run: |
+          brew install --formula ./meta/homebrew/Formula/jump-rs.rb
+          bash scripts/smoke-test.sh "$(command -v jump-rs)"
+
+  test-manifests-windows:
+    needs: [validate, release, packages-meta]
+    if: needs.validate.outputs.channel == 'rc' || needs.validate.outputs.channel == 'stable'
+    runs-on: windows-2025
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: meta
+          path: meta
+      - name: Validate scoop manifest and hash
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $scoop = Get-Content "meta/scoop/bucket/jump-rs.json" -Raw | ConvertFrom-Json
+          if ($scoop.version -ne "${{ needs.validate.outputs.version }}") { throw "scoop version mismatch" }
+          if ($scoop.bin -ne "jump-rs.exe") { throw "scoop bin mismatch" }
+          foreach ($pair in @(@("64bit", "windows-amd64"), @("arm64", "windows-arm64"))) {
+            $arch = $pair[0]; $osArch = $pair[1]
+            $entry = $scoop.architecture.$arch
+            $file = "jump-rs-$tag-$osArch.zip"
+            Invoke-WebRequest -Uri $entry.url -OutFile $file
+            $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLower()
+            if ($hash -ne $entry.hash) { throw "scoop $arch hash mismatch" }
+          }
+      - name: Validate winget manifest
+        shell: pwsh
+        run: |
+          $dir = "meta/winget/manifests/w/WowYouCanReallyDance/JumpRs/${{ needs.validate.outputs.version }}"
+          Get-ChildItem $dir | ForEach-Object { Write-Host $_.Name }
+          if (Get-Command winget -ErrorAction SilentlyContinue) {
+            winget validate --manifest $dir
+            if ($LASTEXITCODE -ne 0) { throw "winget validate failed" }
+          } else {
+            Write-Host "winget not available on runner, skip winget validate"
+          }
+
+  # ---------------------------------------------------------------------------
+  # 7. 正式版：把 .deb / .rpm 附加到 GitHub Release 资产
+  # ---------------------------------------------------------------------------
+  attach-assets:
+    needs:
+      - validate
+      - release
+      - packages
+      - test-packages-linux
+      - test-arch
+      - test-docker
+      - test-brew
+      - test-manifests-windows
+    if: needs.validate.outputs.channel == 'stable'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: packages-*
+          path: pkg
+          merge-multiple: true
+      - name: Attach .deb / .rpm to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -la pkg
+          gh release upload "$TAG" pkg/*.deb pkg/*.rpm --clobber
+
+  # ---------------------------------------------------------------------------
+  # 8. 正式版：自动上传各包管理器仓库（全部在 environment: release 下）
+  # ---------------------------------------------------------------------------
+  publish-crates:
+    needs: [validate, attach-assets]
+    if: needs.validate.outputs.channel == 'stable'
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Rust toolchain
+        run: rustup show
+      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+        id: auth
+      - name: cargo publish
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: cargo publish --locked
+
+  publish-ghcr:
+    needs: [validate, attach-assets]
+    if: needs.validate.outputs.channel == 'stable'
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Download linux archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir -p dist
+          gh release download "$TAG" --pattern 'jump-rs-v*-linux-*.tar.gz' --dir dist
+      - name: Prepare build context
+        run: bash scripts/prepare-docker-context.sh dist ctx
+      - name: Login to GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Build and push multi-arch image
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+        run: |
+          docker buildx create --name jump-rs-builder --driver docker-container --use 2>/dev/null || docker buildx use jump-rs-builder
+          docker buildx inspect --bootstrap >/dev/null
+          docker buildx build \
+            --platform linux/amd64,linux/arm64 \
+            --push \
+            -t "ghcr.io/wowyoucanreallydance/jump-rs:${VERSION}" \
+            -t "ghcr.io/wowyoucanreallydance/jump-rs:latest" \
+            ctx
+      - name: Make package public
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method PATCH "users/wowyoucanreallydance/packages/container/jump-rs/visibility" \
+            -f visibility=public >/dev/null 2>&1 \
+            || echo "::warning::无法自动设置 GHCR 包可见性，请在 Packages 设置中手动设为 public"
+
+  publish-gh-pages:
+    needs: [validate, attach-assets]
+    if: needs.validate.outputs.channel == 'stable'
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: packages-*
+          path: pkg
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: meta
+          path: meta
+      - name: Install repo tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq reprepro createrepo-c gnupg
+      - name: Update apt / dnf / macports repos on gh-pages
+        env:
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.validate.outputs.version }}
+          DEBS_DIR: pkg
+          RPMS_DIR: pkg
+          PORTFILE: meta/macports/Portfile
+          REPO_GPG_PRIVATE_KEY: ${{ secrets.REPO_GPG_PRIVATE_KEY }}
+          REPO_GPG_PASSPHRASE: ${{ secrets.REPO_GPG_PASSPHRASE }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash scripts/publish-gh-pages.sh
+
+  publish-homebrew:
+    needs: [validate, attach-assets]
+    if: needs.validate.outputs.channel == 'stable'
+    runs-on: ubuntu-24.04
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: meta
+          path: meta
+      - name: Push formula to homebrew-jump-rs
+        env:
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          FORMULA: meta/homebrew/Formula/jump-rs.rb
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: bash scripts/publish-homebrew.sh
+
+  publish-scoop:
+    needs: [validate, attach-assets]
+    if: needs.validate.outputs.channel == 'stable'
+    runs-on: ubuntu-24.04
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: meta
+          path: meta
+      - name: Push manifest to scoop-jump-rs
+        env:
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          MANIFEST: meta/scoop/bucket/jump-rs.json
+          SCOOP_TOKEN: ${{ secrets.SCOOP_TOKEN }}
+        run: bash scripts/publish-scoop.sh
+
+  publish-winget:
+    needs: [validate, attach-assets]
+    if: needs.validate.outputs.channel == 'stable'
+    runs-on: ubuntu-24.04
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: meta
+          path: meta
+      - name: Submit PR to microsoft/winget-pkgs
+        env:
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.validate.outputs.version }}
+          MANIFEST_DIR: meta/winget/manifests
+          WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: bash scripts/publish-winget.sh
+
+  publish-aur:
+    needs: [validate, attach-assets]
+    if: needs.validate.outputs.channel == 'stable'
+    runs-on: ubuntu-24.04
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: meta
+          path: meta
+      - name: Push PKGBUILD to AUR (jump-rs-bin)
+        env:
+          TAG: ${{ github.ref_name }}
+          PKGBUILD_DIR: meta/arch
+          AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
+        run: bash scripts/publish-aur.sh
+
+  # ---------------------------------------------------------------------------
+  # 9. 正式版发布后复验：已发布产物 + 各仓库安装冒烟
+  # ---------------------------------------------------------------------------
+  verify-release-assets:
+    needs:
+      - validate
+      - attach-assets
+      - publish-crates
+      - publish-ghcr
+      - publish-gh-pages
+      - publish-homebrew
+      - publish-scoop
+      - publish-winget
+      - publish-aur
+    if: needs.validate.outputs.channel == 'stable'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Rust toolchain
+        run: rustup show
+      - name: Download release assets and verify SHA256
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir -p dist
+          gh release download "$TAG" --dir dist
+          (cd dist && sha256sum -c SHA256SUMS)
+          test "$(ls dist/jump-rs-v*.tar.gz dist/jump-rs-v*.zip | wc -l)" -eq 6
+          test "$(ls dist/*.deb | wc -l)" -eq 2
+          test "$(ls dist/*.rpm | wc -l)" -eq 2
+          ls -la dist
+      - name: cargo install from crates.io
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+        run: |
+          ok=false
+          for _ in 1 2 3 4 5; do
+            if cargo install jump-rs --version "$VERSION" --locked --force; then
+              ok=true
+              break
+            fi
+            sleep 20
+          done
+          if [ "$ok" != true ]; then
+            echo "::error::cargo install jump-rs 失败"
+            exit 1
+          fi
+          jump-rs --version
+      - uses: taiki-e/install-action@3e258e9f8bebcb4a8b78db183a4c155b8469827b # v2.91.15
+        with:
+          tool: cargo-binstall
+      - name: cargo binstall smoke
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+        run: |
+          cargo binstall --no-confirm --locked "jump-rs@${VERSION}"
+          jump-rs --version
+
+  verify-repos:
+    needs: [validate, attach-assets, publish-crates, publish-ghcr, publish-gh-pages, publish-homebrew, publish-scoop, publish-winget, publish-aur]
+    if: needs.validate.outputs.channel == 'stable'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Login to GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Wait for GitHub Pages
+        run: |
+          for _ in $(seq 1 30); do
+            if curl -fsSL https://wowyoucanreallydance.github.io/jump-rs/apt/jump-rs.asc >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::GitHub Pages 未就绪（请确认仓库 Pages 已启用 gh-pages 分支）"
+          exit 1
+      - name: Verify apt / dnf / macports repos
+        run: |
+          docker run --rm -v "$PWD/scripts:/scripts:ro" ubuntu:24.04 bash -c '
+            set -euo pipefail
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update -qq
+            apt-get install -y -qq ca-certificates curl gnupg
+            install -d /etc/apt/keyrings
+            curl -fsSL https://wowyoucanreallydance.github.io/jump-rs/apt/jump-rs.asc -o /etc/apt/keyrings/jump-rs.asc
+            echo "deb [signed-by=/etc/apt/keyrings/jump-rs.asc] https://wowyoucanreallydance.github.io/jump-rs/apt stable main" > /etc/apt/sources.list.d/jump-rs.list
+            apt-get update -qq
+            apt-get install -y -qq jump-rs
+            bash /scripts/smoke-test.sh /usr/bin/jump-rs
+          '
+          docker run --rm -v "$PWD/scripts:/scripts:ro" rockylinux:9 bash -c '
+            set -euo pipefail
+            dnf install -y -q https://wowyoucanreallydance.github.io/jump-rs/rpm/jump-rs.repo
+            dnf install -y -q jump-rs
+            bash /scripts/smoke-test.sh /usr/bin/jump-rs
+          '
+          curl -fsSL https://wowyoucanreallydance.github.io/jump-rs/ports/sysutils/jump-rs/Portfile | grep -Eq "^version[[:space:]]+${{ needs.validate.outputs.version }}"
+      - name: Verify AUR package
+        run: |
+          docker run --rm -v "$PWD/scripts:/scripts:ro" archlinux:base-devel bash -c '
+            set -euo pipefail
+            pacman -Sy --noconfirm --needed curl shadow git >/dev/null
+            useradd -m builder
+            runuser -u builder -- env HOME=/home/builder git clone -q https://aur.archlinux.org/jump-rs-bin.git /home/builder/aur
+            runuser -u builder -- env HOME=/home/builder bash -c "cd /home/builder/aur && makepkg --noconfirm"
+            pacman -U --noconfirm /home/builder/aur/jump-rs-bin-*.pkg.tar.* >/dev/null
+            bash /scripts/smoke-test.sh /usr/bin/jump-rs
+          '
+      - name: Verify GHCR image
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+        run: |
+          docker pull "ghcr.io/wowyoucanreallydance/jump-rs:${VERSION}"
+          docker run --rm "ghcr.io/wowyoucanreallydance/jump-rs:${VERSION}" --version
+          work="$(mktemp -d)"
+          mkdir -p "$work/data" "$work/target"
+          docker run --rm -v "$work/data:/data" -v "$work/target:/target" -e JUMP_HOME=/data \
+            "ghcr.io/wowyoucanreallydance/jump-rs:${VERSION}" -m ctest /target >/dev/null
+          out="$(docker run --rm -v "$work/data:/data" -v "$work/target:/target" -e JUMP_HOME=/data \
+            "ghcr.io/wowyoucanreallydance/jump-rs:${VERSION}" --print ctest)"
+          test "$out" = "/target"
+
+  verify-brew:
+    needs: [validate, attach-assets, publish-homebrew]
+    if: needs.validate.outputs.channel == 'stable'
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: brew tap + install smoke
+        run: |
+          brew tap WowYouCanReallyDance/jump-rs
+          brew install jump-rs
+          bash scripts/smoke-test.sh "$(command -v jump-rs)"
+
+  verify-scoop:
+    needs: [validate, attach-assets, publish-scoop]
+    if: needs.validate.outputs.channel == 'stable'
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: scoop bucket install smoke
+        shell: pwsh
+        run: |
+          Invoke-Expression "& {$(Invoke-RestMethod https://get.scoop.sh)} -RunAsAdmin"
+          $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+          scoop bucket add jump-rs https://github.com/WowYouCanReallyDance/scoop-jump-rs
+          scoop install jump-rs
+          jump-rs --version

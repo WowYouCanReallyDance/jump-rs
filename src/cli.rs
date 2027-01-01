@@ -72,7 +72,8 @@ fn help_arg() -> Arg {
 }
 
 /// 构造按当前 locale 翻译后的 clap 命令（用于解析帮助与生成静态补全）。
-pub fn localized_command() -> clap::Command {    let mut cmd = Cli::command()
+pub fn localized_command() -> clap::Command {
+    let mut cmd = Cli::command()
         .about(t("cli.about"))
         .mut_arg("mark", |arg| arg.help(t("cli.arg.mark")))
         .mut_arg("list", |arg| arg.help(t("cli.arg.list")))

@@ -217,7 +217,8 @@ mod tests {
 
     #[test]
     fn loads_legacy_store_without_last_field() {
-        let s: Store = serde_json::from_str(r#"{"tags":{"hack":[{"path":"/a","heat":2}]}}"#).unwrap();
+        let s: Store =
+            serde_json::from_str(r#"{"tags":{"hack":[{"path":"/a","heat":2}]}}"#).unwrap();
         assert!(s.last.is_empty());
         assert_eq!(s.tags["hack"].len(), 1);
     }
