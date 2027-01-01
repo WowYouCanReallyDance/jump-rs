@@ -31,6 +31,7 @@ if [[ ${#shells[@]} -eq 0 ]]; then
 fi
 
 fail() {
+  echo "::error title=shell-integration-test ($1)::$2" >&2
   echo "shell-integration-test FAIL [$1]: $2" >&2
   exit 1
 }
@@ -41,7 +42,9 @@ run_and_report() {
   out="$("$shell" "$script" 2>&1)" || rc=$?
   if [[ $rc -ne 0 ]]; then
     echo "$out" >&2
-    fail "$shell" "退出码 $rc"
+    local summary
+    summary="$(printf '%s' "$out" | tr '\n' ' ' | cut -c1-300)"
+    fail "$shell" "退出码 $rc: $summary"
   fi
   echo "shell-integration-test OK: $shell"
 }
@@ -117,7 +120,10 @@ for shell in "${shells[@]}"; do
       if command -v cygpath >/dev/null 2>&1; then
         ps1="$(cygpath -w "$ps1")"
       fi
-      pwsh -NoProfile -File "$ps1" || fail powershell "集成测试失败"
+      ps_out="$(pwsh -NoProfile -File "$ps1" 2>&1)" || {
+        echo "$ps_out" >&2
+        fail powershell "退出码: $(printf '%s' "$ps_out" | tr '\n' ' ' | cut -c1-300)"
+      }
       echo "shell-integration-test OK: powershell"
       ;;
     *) fail "$shell" "不支持的 shell" ;;

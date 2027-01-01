@@ -11,6 +11,7 @@ trap 'rm -rf "$work"' EXIT
 export JUMP_HOME="$work/home"
 
 fail() {
+  echo "::error title=smoke-test::$*" >&2
   echo "smoke-test FAIL: $*" >&2
   exit 1
 }

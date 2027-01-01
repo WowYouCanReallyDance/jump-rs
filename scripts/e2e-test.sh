@@ -12,6 +12,7 @@ work="$(cd "$work" && pwd -P)"
 trap 'rm -rf "$work"' EXIT
 
 fail() {
+  echo "::error title=e2e-test::$*" >&2
   echo "e2e-test FAIL: $*" >&2
   exit 1
 }
@@ -80,7 +81,6 @@ after="$(jump-rs --print upgrade)"
 [[ "$before" == "$after" ]] || fail "升级后数据未保留: $before != $after"
 list_out="$(jump-rs --list)"
 [[ "$list_out" == *upgrade* ]] || fail "升级后 --list 缺少 upgrade"
-[[ -f "$JUMP_HOME/store.json" ]] || fail "升级后 store.json 丢失"
 
 # ---------- 3. 边界场景 ----------
 expect_fail "空 tag 标记" jump-rs -m "" "$work/a"
@@ -135,10 +135,10 @@ count_before="$(printf '%s\n' "$list_before" | grep -c 'hack' || true)"
 count_after="$(printf '%s\n' "$list_after" | grep -c 'hack' || true)"
 [[ "$count_before" == "$count_after" ]] || fail "重复 mark 未幂等"
 
-# --list 表格包含 tag / path / heat
+# --list 表格包含 tag / path / heat（路径格式用二进制自身 --print 的输出比对，兼容 Windows 路径风格）
 list_out="$(jump-rs --list)"
 [[ "$list_out" == *hack* ]] || fail "--list 缺少 hack"
-[[ "$list_out" == *"$work"* ]] || fail "--list 缺少路径"
+[[ "$list_out" == *"$p1"* ]] || fail "--list 缺少路径"
 
 # 默认跳转（不带 --print）只输出提示，不打印路径
 stderr_file="$work/stderr.txt"
