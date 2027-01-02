@@ -1,0 +1,15 @@
+Source: jump-rs
+Section: utils
+Priority: optional
+Maintainer: WowYouCanReallyDance <58836792+WowYouCanReallyDance@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), dpkg-dev
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+
+Package: jump-rs
+Architecture: amd64 arm64
+Depends: ${misc:Depends}
+Description: Jump to a directory using a mnemonic tag
+ jump-rs marks directories with short tags and lets you jump to them with
+ a single command. It is a small, daemon-less CLI written in Rust: one
+ static binary, no database, no background process.
