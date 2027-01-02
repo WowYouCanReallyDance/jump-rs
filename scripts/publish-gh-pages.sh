@@ -72,7 +72,8 @@ SignWith: ${key_id}
 EOF
 for deb in "$DEBS_DIR"/*.deb; do
   [[ -e "$deb" ]] || continue
-  reprepro --basedir "$apt_dir" include stable "$deb"
+  # 直接加入 .deb（`reprepro include` 需要 .changes 文件；`includedeb` 直接接收 .deb）
+  reprepro --basedir "$apt_dir" includedeb stable "$deb"
 done
 cp "$work/REPO-GPG-KEY.asc" "$apt_dir/jump-rs.asc"
 
