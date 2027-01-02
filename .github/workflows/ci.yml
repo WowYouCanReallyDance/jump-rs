@@ -4,13 +4,9 @@ on:
   pull_request:
     branches: [dev, main]
   push:
+    # dev / feat / fix / chore / docs 的改动通过 PR 触发 CI，避免 push 与 PR 重复运行造成必需检查排队
     branches:
-      - dev
       - main
-      - "feat/**"
-      - "fix/**"
-      - "chore/**"
-      - "docs/**"
 
 permissions:
   contents: read

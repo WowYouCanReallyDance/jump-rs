@@ -13,6 +13,22 @@ trap 'rc=$?; echo "::error title=publish-gh-pages failed (line $LINENO, exit $rc
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
+run_annotated() {
+  # 执行命令并捕获输出；失败时把输出写入 GitHub Actions 注解，便于无法查看原始日志时定位
+  local title="$1"
+  shift
+  local out rc=0
+  out="$("$@" 2>&1)" || rc=$?
+  if [[ $rc -ne 0 ]]; then
+    echo "::error title=${title} (exit $rc)::$(printf '%s' "$out" | tr '\n' ' ' | cut -c1-900)" >&2
+    echo "$out" >&2
+    exit "$rc"
+  fi
+  if [[ -n "$out" ]]; then
+    printf '%s\n' "$out"
+  fi
+}
+
 # ---------- 导入 GPG 密钥并预设口令（供 reprepro / gpg 免交互签名） ----------
 echo "==> importing GPG key"
 export GNUPGHOME="$work/gnupg"
@@ -73,7 +89,8 @@ EOF
 for deb in "$DEBS_DIR"/*.deb; do
   [[ -e "$deb" ]] || continue
   # 直接加入 .deb（`reprepro include` 需要 .changes 文件；`includedeb` 直接接收 .deb）
-  reprepro --basedir "$apt_dir" includedeb stable "$deb"
+  run_annotated "reprepro includedeb ($(basename "$deb"))" \
+    reprepro --basedir "$apt_dir" includedeb stable "$deb"
 done
 cp "$work/REPO-GPG-KEY.asc" "$apt_dir/jump-rs.asc"
 
@@ -82,8 +99,9 @@ echo "==> updating dnf repository (createrepo_c)"
 rpm_dir="$site/rpm"
 mkdir -p "$rpm_dir"
 cp "$RPMS_DIR"/*.rpm "$rpm_dir/"
-createrepo_c --quiet --general-compress-type=gz "$rpm_dir"
-gpg --batch --yes --armor --detach-sign --output "$rpm_dir/repodata/repomd.xml.asc" "$rpm_dir/repodata/repomd.xml"
+run_annotated "createrepo_c" createrepo_c --quiet --general-compress-type=gz "$rpm_dir"
+run_annotated "gpg detach-sign repomd.xml" \
+  gpg --batch --yes --armor --detach-sign --output "$rpm_dir/repodata/repomd.xml.asc" "$rpm_dir/repodata/repomd.xml"
 cp "$work/REPO-GPG-KEY.asc" "$rpm_dir/RPM-GPG-KEY-jump-rs"
 cat > "$rpm_dir/jump-rs.repo" <<EOF
 [jump-rs]
@@ -112,5 +130,5 @@ fi
 git -c user.name="github-actions[bot]" \
   -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
   commit -q -m "release: ${TAG}"
-git push -q origin HEAD:gh-pages
+run_annotated "git push gh-pages" git push -q origin HEAD:gh-pages
 echo "gh-pages updated (apt/dnf/macports): ${pages_url}"
