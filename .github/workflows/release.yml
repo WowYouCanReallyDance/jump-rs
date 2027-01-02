@@ -765,7 +765,18 @@ jobs:
           exit 1
       - name: Verify apt / dnf / macports repos
         run: |
-          docker run --rm -v "$PWD/scripts:/scripts:ro" ubuntu:24.04 bash -c '
+          run_container() {
+            local title="$1" image="$2" script="$3"
+            local out rc=0
+            out="$(docker run --rm -v "$PWD/scripts:/scripts:ro" "$image" bash -c "$script" 2>&1)" || rc=$?
+            if [[ $rc -ne 0 ]]; then
+              echo "::error title=${title} (exit $rc)::$(printf '%s' "$out" | tr '\n' ' ' | cut -c1-900)"
+              echo "$out" >&2
+              exit "$rc"
+            fi
+            echo "$out"
+          }
+          run_container "apt repo install" ubuntu:24.04 '
             set -euo pipefail
             export DEBIAN_FRONTEND=noninteractive
             apt-get update -qq
@@ -777,14 +788,18 @@ jobs:
             apt-get install -y -qq jump-rs
             bash /scripts/smoke-test.sh /usr/bin/jump-rs
           '
-          docker run --rm -v "$PWD/scripts:/scripts:ro" rockylinux:9 bash -c '
+          run_container "dnf repo install" rockylinux:9 '
             set -euo pipefail
+            dnf install -y -q ca-certificates || true
             dnf install -y -q https://wowyoucanreallydance.github.io/jump-rs/rpm/jump-rs.repo
             dnf install -y -q jump-rs
             bash /scripts/smoke-test.sh /usr/bin/jump-rs
           '
           portfile="$(curl -fsSL https://wowyoucanreallydance.github.io/jump-rs/ports/sysutils/jump-rs/Portfile)"
-          grep -Eq "^version[[:space:]]+${{ needs.validate.outputs.version }}" <<< "$portfile"
+          if ! grep -Eq "^version[[:space:]]+${{ needs.validate.outputs.version }}" <<< "$portfile"; then
+            echo "::error title=macports Portfile version mismatch::$(printf '%s' "$portfile" | tr '\n' ' ' | cut -c1-300)"
+            exit 1
+          fi
       - name: Verify AUR package
         if: needs.publish_aur.outputs.published == 'true'
         run: |
