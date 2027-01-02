@@ -1,5 +1,0 @@
-Component: main
-Origin: jump-rs
-Label: jump-rs
-Architecture: arm64
-Description: jump-rs APT repository

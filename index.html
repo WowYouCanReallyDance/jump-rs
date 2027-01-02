@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>jump-rs package repositories</title>
+<title>jump-rs installation</title>
 <style>
 body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 760px; margin: 3rem auto; padding: 0 1rem; line-height: 1.6; color: #1f2328; }
 code, pre { background: #f6f8fa; border-radius: 6px; }
@@ -16,26 +16,33 @@ h2 { margin-top: 2rem; }
 <h1>jump-rs</h1>
 <p>Jump to a local directory using a mnemonic tag. Source code and releases: <a href="https://github.com/WowYouCanReallyDance/jump-rs">github.com/WowYouCanReallyDance/jump-rs</a></p>
 
-<h2>APT (Debian / Ubuntu)</h2>
-<pre>sudo install -d /etc/apt/keyrings
-curl -fsSL https://wowyoucanreallydance.github.io/jump-rs/apt/jump-rs.asc -o /etc/apt/keyrings/jump-rs.asc
-echo "deb [signed-by=/etc/apt/keyrings/jump-rs.asc] https://wowyoucanreallydance.github.io/jump-rs/apt stable main" | sudo tee /etc/apt/sources.list.d/jump-rs.list
-sudo apt-get update &amp;&amp; sudo apt-get install jump-rs</pre>
+<p><strong>The self-hosted APT, DNF and MacPorts repositories previously published here have been retired.</strong> Please install jump-rs from the official package channels below.</p>
 
-<h2>DNF (RHEL / Fedora)</h2>
-<pre>sudo curl -fsSL https://wowyoucanreallydance.github.io/jump-rs/rpm/jump-rs.repo -o /etc/yum.repos.d/jump-rs.repo
-sudo dnf install jump-rs</pre>
+<h2>Package managers</h2>
+<pre># Homebrew (macOS / Linux)
+brew install jump-rs
 
-<h2>MacPorts</h2>
-<p>Binary Portfile: <a href="ports/sysutils/jump-rs/Portfile">ports/sysutils/jump-rs/Portfile</a></p>
+# Scoop (Windows)
+scoop install jump-rs
 
-<h2>Repository files</h2>
-<ul>
-<li><a href="apt/jump-rs.asc">apt/jump-rs.asc</a> (APT signing key)</li>
-<li><a href="apt/dists/stable/InRelease">apt/dists/stable/InRelease</a></li>
-<li><a href="rpm/jump-rs.repo">rpm/jump-rs.repo</a></li>
-<li><a href="rpm/RPM-GPG-KEY-jump-rs">rpm/RPM-GPG-KEY-jump-rs</a></li>
-<li><a href="ports/sysutils/jump-rs/Portfile">ports/sysutils/jump-rs/Portfile</a></li>
-</ul>
+# winget (Windows)
+winget install --id WowYouCanReallyDance.JumpRs --exact
+
+# AUR (Arch Linux)
+yay -S jump-rs-bin
+
+# MacPorts (macOS)
+sudo port install jump-rs
+
+# Nix / NixOS
+nix profile install nixpkgs#jump-rs</pre>
+
+<h2>Cargo &amp; prebuilt binaries</h2>
+<pre>cargo install jump-rs --locked
+# or download the archives / .deb / .rpm packages from GitHub Releases:
+# https://github.com/WowYouCanReallyDance/jump-rs/releases</pre>
+
+<h2>Docker</h2>
+<pre>docker run --rm ghcr.io/wowyoucanreallydance/jump-rs --help</pre>
 </body>
 </html>

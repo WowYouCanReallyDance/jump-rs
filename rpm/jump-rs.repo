@@ -1,8 +1,0 @@
-[jump-rs]
-name=jump-rs
-baseurl=https://wowyoucanreallydance.github.io/jump-rs/rpm/
-enabled=1
-# 仅对仓库元数据（repomd.xml）签名校验；rpm 包本身未签名，完整性由已签名的元数据校验和保证
-gpgcheck=0
-repo_gpgcheck=1
-gpgkey=https://wowyoucanreallydance.github.io/jump-rs/rpm/RPM-GPG-KEY-jump-rs
