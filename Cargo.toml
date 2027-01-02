@@ -1,6 +1,6 @@
 [package]
 name = "jump-rs"
-version = "0.1.0"
+version = "0.1.7"
 edition = "2024"
 rust-version = "1.85"
 description = "Jump to a directory using your mnemonic — automatic `cd`."
@@ -38,3 +38,57 @@ unicode-width = "0.2"
 tempfile = "3"
 assert_cmd = "2"
 predicates = "3"
+
+# 预发布通道构建 profile：不 strip，保留调试信息
+[profile.dev]
+debug = true
+strip = "none"
+
+# 正式版发布构建 profile：基于 release，全量优化 + strip
+[profile.prod]
+inherits = "release"
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+
+# cargo-binstall：归档按 os-arch 命名（jump-rs-v{version}-{os-name}-{target-arch}）
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/{ name }-v{ version }-{ os-name }-{ target-arch }{ archive-suffix }"
+bin-dir = "{ bin }{ binary-ext }"
+pkg-fmt = "tgz"
+
+[package.metadata.binstall.overrides.'cfg(target_os = "windows")']
+pkg-fmt = "zip"
+
+# cargo-deb：Debian/Ubuntu 包元数据（musl 静态二进制，无动态依赖）
+[package.metadata.deb]
+maintainer = "WowYouCanReallyDance <58836792+WowYouCanReallyDance@users.noreply.github.com>"
+copyright = "2026, The jump-rs Authors"
+license-file = ["LICENSE-MIT", "0"]
+extended-description = """\
+Jump to a directory using your mnemonic tag: mark directories with tags, \
+then `jump-rs <tag>` (or `jp <tag>`) changes the current shell directory \
+through shell integration (`eval "$(jump-rs init <shell>)"`). Supports \
+fuzzy heat-ordered tab completion, multi-path tags with `tag#N` selection, \
+and i18n."""
+section = "utils"
+priority = "optional"
+profile = "prod"
+revision = ""
+assets = [
+    ["target/release/jump-rs", "usr/bin/", "755"],
+    ["LICENSE-MIT", "usr/share/doc/jump-rs/LICENSE-MIT", "644"],
+    ["LICENSE-APACHE", "usr/share/doc/jump-rs/LICENSE-APACHE", "644"],
+]
+
+# cargo-generate-rpm：RHEL/Fedora/openSUSE 包元数据（musl 静态，Requires 为空）
+[package.metadata.generate-rpm]
+assets = [
+    { source = "target/release/jump-rs", dest = "/usr/bin/jump-rs", mode = "755" },
+    { source = "LICENSE-MIT", dest = "/usr/share/doc/jump-rs/LICENSE-MIT", mode = "644", doc = true },
+    { source = "LICENSE-APACHE", dest = "/usr/share/doc/jump-rs/LICENSE-APACHE", mode = "644", doc = true },
+]
+release = "1"
+auto-req = "no"
+require-sh = false

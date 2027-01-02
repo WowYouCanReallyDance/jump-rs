@@ -70,9 +70,9 @@ fn load_catalog() -> Catalog {
     let messages = if locale == "en" {
         fallback.clone()
     } else {
-        parse(catalog_json(locale).unwrap_or_else(|| {
-            catalog_json("en").expect("missing en locale")
-        }))
+        parse(
+            catalog_json(locale).unwrap_or_else(|| catalog_json("en").expect("missing en locale")),
+        )
     };
     Catalog { messages, fallback }
 }

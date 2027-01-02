@@ -118,10 +118,15 @@ fn zsh_completion() -> String {
     .collect::<Vec<_>>()
     .join("\n");
 
-    let option_descs: Vec<String> = ["cli.arg.mark", "cli.arg.list", "cli.opt.help", "cli.opt.version"]
-        .into_iter()
-        .map(|key| format!("-- {}", i18n::t(key)))
-        .collect();
+    let option_descs: Vec<String> = [
+        "cli.arg.mark",
+        "cli.arg.list",
+        "cli.opt.help",
+        "cli.opt.version",
+    ]
+    .into_iter()
+    .map(|key| format!("-- {}", i18n::t(key)))
+    .collect();
     let option_desc_lines = option_descs
         .iter()
         .map(|desc| format!("        '{}'", zsh_single_quote(desc)))

@@ -17,7 +17,10 @@ pub async fn run(tag: &str, path: &Path, store: &mut Store, cfg: &Config) -> App
     store.mark(tag, path);
     store.save(&cfg.store_path()?).await?;
 
-    println!("{}", i18n::tf("mark.success", &[("tag", tag), ("path", path)]));
+    println!(
+        "{}",
+        i18n::tf("mark.success", &[("tag", tag), ("path", path)])
+    );
     Ok(())
 }
 

@@ -9,6 +9,22 @@ fn jump(home: &Path) -> Command {
     cmd
 }
 
+/// 与二进制 `paths::resolve` 保持一致：Windows 的 canonicalize 会带 `\\?\` 前缀，比较前去掉。
+fn canonical(path: &Path) -> std::path::PathBuf {
+    let canon = std::fs::canonicalize(path).unwrap();
+    #[cfg(windows)]
+    {
+        let text = canon.to_string_lossy();
+        if let Some(rest) = text.strip_prefix(r"\\?\")
+            && !rest.starts_with(r"UNC\")
+            && rest.as_bytes().get(1) == Some(&b':')
+        {
+            return std::path::PathBuf::from(rest);
+        }
+    }
+    canon
+}
+
 #[test]
 fn cli_output_respects_locale() {
     let tmp = tempfile::tempdir().unwrap();
@@ -98,15 +114,25 @@ fn complete_sorts_by_heat_then_fuzzy() {
     std::fs::create_dir_all(&a).unwrap();
     std::fs::create_dir_all(&b).unwrap();
 
-    jump(tmp.path()).arg("-m").arg("work").arg(&a).assert().success();
-    jump(tmp.path()).arg("-m").arg("web").arg(&b).assert().success();
+    jump(tmp.path())
+        .arg("-m")
+        .arg("work")
+        .arg(&a)
+        .assert()
+        .success();
+    jump(tmp.path())
+        .arg("-m")
+        .arg("web")
+        .arg(&b)
+        .assert()
+        .success();
     // 让 work 热度更高
-    jump(tmp.path()).args(["--print", "work"]).assert().success();
+    jump(tmp.path())
+        .args(["--print", "work"])
+        .assert()
+        .success();
 
-    let out = jump(tmp.path())
-        .args(["__complete", "w"])
-        .output()
-        .unwrap();
+    let out = jump(tmp.path()).args(["__complete", "w"]).output().unwrap();
     let text = String::from_utf8(out.stdout).unwrap();
     let tags: Vec<&str> = text
         .lines()
@@ -126,14 +152,26 @@ fn complete_lists_one_line_per_tag_path_pair() {
     std::fs::create_dir_all(&b).unwrap();
     std::fs::create_dir_all(&c).unwrap();
 
-    jump(tmp.path()).arg("-m").arg("hack").arg(&a).assert().success();
-    jump(tmp.path()).arg("-m").arg("hack").arg(&b).assert().success();
-    jump(tmp.path()).arg("-m").arg("haha").arg(&c).assert().success();
+    jump(tmp.path())
+        .arg("-m")
+        .arg("hack")
+        .arg(&a)
+        .assert()
+        .success();
+    jump(tmp.path())
+        .arg("-m")
+        .arg("hack")
+        .arg(&b)
+        .assert()
+        .success();
+    jump(tmp.path())
+        .arg("-m")
+        .arg("haha")
+        .arg(&c)
+        .assert()
+        .success();
 
-    let out = jump(tmp.path())
-        .args(["__complete", ""])
-        .output()
-        .unwrap();
+    let out = jump(tmp.path()).args(["__complete", ""]).output().unwrap();
     let text = String::from_utf8(out.stdout).unwrap();
     let lines: Vec<&str> = text.lines().collect();
 
@@ -179,8 +217,18 @@ fn repeated_jump_rotates_paths() {
     std::fs::create_dir_all(&a).unwrap();
     std::fs::create_dir_all(&b).unwrap();
 
-    jump(tmp.path()).arg("-m").arg("hack").arg(&a).assert().success();
-    jump(tmp.path()).arg("-m").arg("hack").arg(&b).assert().success();
+    jump(tmp.path())
+        .arg("-m")
+        .arg("hack")
+        .arg(&a)
+        .assert()
+        .success();
+    jump(tmp.path())
+        .arg("-m")
+        .arg("hack")
+        .arg(&b)
+        .assert()
+        .success();
 
     let out1 = jump(tmp.path()).args(["--print", "hack"]).output().unwrap();
     let out2 = jump(tmp.path()).args(["--print", "hack"]).output().unwrap();
@@ -202,19 +250,42 @@ fn print_with_selector_targets_nth_path() {
     let b = tmp.path().join("b");
     std::fs::create_dir_all(&a).unwrap();
     std::fs::create_dir_all(&b).unwrap();
-    let a = std::fs::canonicalize(&a).unwrap();
-    let b = std::fs::canonicalize(&b).unwrap();
+    let a = canonical(&a);
+    let b = canonical(&b);
 
     // 单段形式：hack#1 = 热度降序第二个 = b（编号从 0 起）
-    jump(tmp.path()).arg("-m").arg("hack").arg(&a).assert().success();
-    jump(tmp.path()).arg("-m").arg("hack").arg(&b).assert().success();
-    let out = jump(tmp.path()).args(["--print", "hack#1"]).output().unwrap();
+    jump(tmp.path())
+        .arg("-m")
+        .arg("hack")
+        .arg(&a)
+        .assert()
+        .success();
+    jump(tmp.path())
+        .arg("-m")
+        .arg("hack")
+        .arg(&b)
+        .assert()
+        .success();
+    let out = jump(tmp.path())
+        .args(["--print", "hack#1"])
+        .output()
+        .unwrap();
     let p = String::from_utf8(out.stdout).unwrap();
     assert_eq!(p.trim(), b.to_str().unwrap());
 
     // 两段形式（补全选中 hack#0 追加在 tag 之后），用独立 tag 避免热度影响
-    jump(tmp.path()).arg("-m").arg("work").arg(&a).assert().success();
-    jump(tmp.path()).arg("-m").arg("work").arg(&b).assert().success();
+    jump(tmp.path())
+        .arg("-m")
+        .arg("work")
+        .arg(&a)
+        .assert()
+        .success();
+    jump(tmp.path())
+        .arg("-m")
+        .arg("work")
+        .arg(&b)
+        .assert()
+        .success();
     let out = jump(tmp.path())
         .args(["--print", "work", "work#0"])
         .output()
