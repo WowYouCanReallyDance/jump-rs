@@ -21,7 +21,7 @@ jump-rs 是一个可以方便地使用助记词 tag 跳转到本地目录的应�
 | 来源分支 | Tag 形式 | 通道 | Release 类型 | 构建 profile | 构建产物及发布范围 |
 |---|---|---|---|---|---|
 | `dev` | `vX.Y.Z-dev` / `-alpha` / `-beta` / `-rc`（后缀**不编号**） | 预发布 | Prerelease（不标 Latest） | `dev` | 6 平台单二进制 → 全部测试通过 → **仅**发布 GitHub Release 资产（不进入任何包管理器仓库） |
-| `main` | `vX.Y.Z`（如 `v0.1.0`） | 正式 | Latest | `prod` | 6 平台单二进制 → 全部测试 → GitHub Release（latest）→ 构建各渠道包体 → 全量 + 集成测试 → 包体附加到 GitHub Release 资产 → 自动上传各包管理器仓库 |
+| `main` | `vX.Y.Z`（如 `v0.1.0`） | 正式 | Latest | `prod` | 6 平台单二进制 → 全部测试 → GitHub Release（latest）→ 构建各渠道包体 → 全量 + 集成测试 → 包体附加到 GitHub Release 资产 → 自动发布到官方渠道（crates.io / ghcr.io / winget / AUR） |
 
 **版本号与晋级规则：**
 
@@ -69,57 +69,51 @@ jump-rs 是一个可以方便地使用助记词 tag 跳转到本地目录的应�
 | `dev` | 单元测试 + 冒烟测试（`--help`、`init` 输出、核心命令），6 平台全过才发 GitHub Release（Prerelease） |
 | `alpha` | 单元测试 + 全量集成测试（在真实 shell 中 `eval "$(jump-rs init ...)"` 后验证 wrapper 行为） |
 | `beta` | 在 alpha 基础上 + 6 平台原生端到端测试（安装脚本、升级、边界场景、回归用例集） |
-| `rc` | 在 beta 基础上 + 包体安装测试：`.deb`（Debian/Ubuntu 容器）、`.rpm`（Rocky/Fedora 容器）、`jump-rs-bin`（Arch 容器）、`brew install` formula、Scoop/winget manifest 冒烟、Docker 镜像运行 |
-| `stable` | 复用 rc 全量测试；发布后用**已发布产物**复验：从 GitHub Release 下载并校验 SHA256、`cargo install jump-rs --locked` 冒烟、各包管理器仓库安装冒烟 |
+| `rc` | 在 beta 基础上 + 包体安装测试：`.deb`（Debian/Ubuntu 容器）、`.rpm`（Rocky/Fedora 容器）、`jump-rs-bin`（Arch 容器）、winget manifest 校验、Docker 镜像运行 |
+| `stable` | 复用 rc 全量测试；发布后用**已发布产物**复验：从 GitHub Release 下载并校验 SHA256、`cargo install jump-rs --locked` 冒烟、GHCR 镜像与 AUR 安装冒烟 |
 
 **正式版发布流程（`vX.Y.Z` tag 触发，job 间用 `needs` 串行，失败可单 job 重跑）：**
 
 1. 校验 tag / 版本 / 分支归属；
 2. 构建 6 平台二进制并跑单元 + 集成测试；
 3. 创建 GitHub Release（`make_latest: true`），上传 6 个归档 + `SHA256SUMS`；
-4. 构建各渠道包体：
+4. 构建各渠道包体（Homebrew core / Scoop Main / MacPorts / nixpkgs 由上游仓库维护，不再由 release workflow 生成包体）：
    - Debian/Ubuntu：`cargo-deb` 生成 `jump-rs_X.Y.Z_amd64.deb`、`jump-rs_X.Y.Z_arm64.deb`
    - RHEL/Fedora/openSUSE：`cargo-generate-rpm` 生成 `jump-rs-X.Y.Z-1.x86_64.rpm`、`jump-rs-X.Y.Z-1.aarch64.rpm`（musl 静态，`Requires:` 为空）
    - Arch：生成 `PKGBUILD`（`jump-rs-bin`，指向本 release 的 `linux-amd64` 归档；`jump-rs-git` 可选，指向 `dev`）
-   - Homebrew：`Formula/jump-rs.rb`（macos-arm64 / macos-amd64 / linux-arm64 / linux-amd64 四平台 url + sha256，`license any_of: ["MIT", "Apache-2.0"]`）
    - winget：`WowYouCanReallyDance.JumpRs` manifest（x64 + arm64，基于 `windows-*.zip`）
-   - Scoop：`bucket/jump-rs.json`（64bit + arm64）
    - Docker：`ghcr.io/wowyoucanreallydance/jump-rs:X.Y.Z` 与 `:latest`（linux/amd64 + linux/arm64，静态 musl，`scratch`/distroless）
-   - MacPorts：binary Portfile（`distfiles` 指向本 release 的 `macos-amd64`/`macos-arm64` 归档；`use_configure no`；`build {}`；`destroot` 里 `xinstall -m 0755`；`checksums` 填 sha256）
 5. 对全部包体做全量测试 + 集成测试（rc 级要求）；
 6. 测试通过后把 `.deb`/`.rpm` 等包体附加到 GitHub Release 资产；
-7. 自动上传到各包管理器仓库（**仅正式版**）：
+7. 发布到官方渠道（**仅正式版**）：
    - **crates.io**：Trusted Publishing（GitHub OIDC；crates.io 侧配置 owner `WowYouCanReallyDance`、repo `jump-rs`、workflow 文件名、environment `release`；job 需 `environment: release` + `permissions: id-token: write`；`cargo publish --locked`）；只发正式版
    - **cargo-binstall**：零额外动作，随 Release 资产自动可用
-   - **Homebrew tap**：推送到 `WowYouCanReallyDance/homebrew-jump-rs`（fine-grained PAT，contents:write）；暂不提 `homebrew-core`
    - **winget**：向 `microsoft/winget-pkgs` 自动提 PR（fine-grained PAT + fork）
-   - **Scoop**：推送到 `WowYouCanReallyDance/scoop-jump-rs`（bucket 仓库）
    - **AUR**：SSH 推送更新 `aur.archlinux.org/jump-rs-bin.git`（`jump-rs-bin`）；`jump-rs-git` 可选、低频
-   - **自建 apt 源**：`jump-rs-repo`（或主仓库 `gh-pages`）下 `apt/` 目录，`reprepro`/`aptly` 生成索引 + GPG 签名 `InRelease`，`.deb` 进 `pool/`
-   - **自建 dnf 源**：同仓库 `rpm/` 目录，`createrepo_c` 生成 `repodata/` + GPG 签名 `repomd.xml`，`.rpm` 放入
    - **ghcr.io**：`docker buildx build --push --platform linux/amd64,linux/arm64`
-   - **MacPorts**：向 `macports/macports-ports` 提 PR（binary Portfile），或先推送自建 ports tree
-   - **Nix**（可选，P3）：`flake.nix` 或 nixpkgs PR
-8. 全部完成后核对 Release 资产与各仓库版本一致。若第 7 步某仓库失败：不回滚 GitHub Release，修复后重跑该 job 或按流程补发；crates.io 已发布版本不可覆盖，只能递增 Z 重发。
+   - **Homebrew core**：向 `Homebrew/homebrew-core` 提 PR（源码 formula），后续版本由上游维护
+   - **Scoop Main**：向 `ScoopInstaller/Main` 提 PR（官方 bucket manifest），后续版本由上游维护
+   - **MacPorts**：向 `macports/macports-ports` 提 PR（源码 Portfile），后续版本由上游维护
+   - **Nix**：向 `NixOS/nixpkgs` 提 PR（by-name 包），后续版本由上游维护
+   - **Fedora COPR / Ubuntu PPA**：待维护者账号与凭据配置后接入，替代原自建 apt / dnf 源
+8. 全部完成后核对 Release 资产与各官方渠道版本一致。若第 7 步某渠道失败：不回滚 GitHub Release，修复后重跑该 job 或按流程补发；crates.io 已发布版本不可覆盖，只能递增 Z 重发。
 
 **明确不做：**
 
 - **AppImage**：不提供。CLI 已有静态单文件二进制 + tar.gz；AppImage 面向桌面 GUI、依赖 FUSE/`libfuse2`、arm64 支持不完整。
 - Snap、Flatpak、Chocolatey：不提供。
-- Debian/Ubuntu/Fedora 官方源、Homebrew core：短期不提交；Homebrew core 等用户量上来再考虑。
+- 自建包管理器源（Homebrew tap、Scoop bucket、gh-pages apt / dnf / MacPorts 源）：不再维护，全部转向官方主流仓库。
 - `jump` 作为二进制名/包名：不使用（与 gsamokovarov/jump 冲突）；项目名、crate 名、仓库名、二进制名统一为 `jump-rs`。
 
 **凭据与权限（GitHub Secrets / Environments）：**
 
 | Secret / 配置 | 用途 |
 |---|---|
-| `HOMEBREW_TAP_TOKEN` | fine-grained PAT，`homebrew-jump-rs` contents:write |
 | `WINGET_TOKEN` | fine-grained PAT，fork + 向 winget-pkgs 提 PR |
-| `SCOOP_TOKEN` | fine-grained PAT，`scoop-jump-rs` contents:write |
 | `AUR_SSH_KEY` | AUR SSH 私钥（推送 `jump-rs-bin.git`） |
-| `REPO_GPG_PRIVATE_KEY` / `REPO_GPG_PASSPHRASE` | apt / dnf 仓库签名 |
 | `GITHUB_TOKEN` | workflow 内置：GitHub Release、ghcr.io（`packages: write`） |
 | crates.io | 不需要长期 token：Trusted Publishing（OIDC） |
+| COPR / Launchpad PPA 凭据 | 待维护者账号配置后接入（替代原自建 apt / dnf 源） |
 
 - 以上 secrets 统一放在 `environment: release` 中（可加 required reviewers），只有正式版发布 job 能访问；PR 触发的 CI 禁止访问发布 secrets。
 - 权限最小化：顶层默认 `contents: read`；build job 只读；publish job 才按需给 `contents: write` / `id-token: write` / `packages: write`。
