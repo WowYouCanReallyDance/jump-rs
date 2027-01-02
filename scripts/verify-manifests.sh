@@ -1,19 +1,15 @@
 #!/usr/bin/env bash
-# 校验生成的 scoop / winget / homebrew 清单：结构可解析、URL 与 sha256 与 Release 资产一致。
-# 用法: scripts/verify-manifests.sh <dist_dir> <homebrew_dir> <scoop_dir> <winget_dir>
+# 校验生成的 winget 清单：结构可解析、URL 与 sha256 与 Release 资产一致。
+# 用法: scripts/verify-manifests.sh <dist_dir> <winget_dir>
 set -euo pipefail
 source "$(dirname "$0")/common.sh"
 
-DIST_DIR="${1:?usage: verify-manifests.sh <dist_dir> <homebrew_dir> <scoop_dir> <winget_dir>}"
-homebrew_dir="${2:?}"
-scoop_dir="${3:?}"
-winget_dir="${4:?}"
-export DIST_DIR homebrew_dir scoop_dir winget_dir REPO TAG VERSION
+DIST_DIR="${1:?usage: verify-manifests.sh <dist_dir> <winget_dir>}"
+winget_dir="${2:?}"
+export DIST_DIR winget_dir REPO TAG VERSION
 
 python3 - <<'PY'
-import json
 import os
-import re
 import sys
 
 repo = os.environ["REPO"]
@@ -39,27 +35,6 @@ def check(cond, msg):
     if not cond:
         errors.append(msg)
 
-# ---------- scoop ----------
-with open(os.path.join(os.environ["scoop_dir"], "bucket", "jump-rs.json"), encoding="utf-8") as fh:
-    scoop = json.load(fh)
-check(scoop.get("version") == version, f"scoop version 不一致: {scoop.get('version')}")
-check(scoop.get("bin") == "jump-rs.exe", "scoop bin 应为 jump-rs.exe（jp 不随包分发）")
-for key, os_arch in (("64bit", "windows-amd64"), ("arm64", "windows-arm64")):
-    entry = scoop.get("architecture", {}).get(key, {})
-    name = asset(os_arch)
-    check(entry.get("url") == f"{release_url}/{name}", f"scoop {key} url 不一致")
-    check(entry.get("hash") == sums.get(name), f"scoop {key} hash 与 SHA256SUMS 不一致")
-
-# ---------- homebrew ----------
-formula = open(os.path.join(os.environ["homebrew_dir"], "Formula", "jump-rs.rb"), encoding="utf-8").read()
-check(f'version "{version}"' in formula, "homebrew version 不一致")
-check('license any_of: ["MIT", "Apache-2.0"]' in formula, "homebrew license 不一致")
-for os_arch in ("macos-arm64", "macos-amd64", "linux-arm64", "linux-amd64"):
-    name = asset(os_arch)
-    check(f"{release_url}/{name}" in formula, f"homebrew 缺少 {os_arch} url")
-    check(f'sha256 "{sums.get(name)}"' in formula, f"homebrew {os_arch} sha256 不一致")
-
-# ---------- winget ----------
 pkg_id = "WowYouCanReallyDance.JumpRs"
 wdir = os.path.join(os.environ["winget_dir"], "manifests", "w", "WowYouCanReallyDance", "JumpRs", version)
 for fname in (

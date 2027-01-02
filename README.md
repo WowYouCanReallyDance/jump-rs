@@ -50,11 +50,9 @@ cargo binstall jump-rs
 
 ```sh
 # Homebrew (macOS / Linux)
-brew tap WowYouCanReallyDance/jump-rs
 brew install jump-rs
 
 # Scoop (Windows)
-scoop bucket add jump-rs https://github.com/WowYouCanReallyDance/scoop-jump-rs
 scoop install jump-rs
 
 # winget (Windows)
@@ -63,18 +61,14 @@ winget install --id WowYouCanReallyDance.JumpRs --exact
 # AUR (Arch Linux)
 yay -S jump-rs-bin
 
-# APT (Debian / Ubuntu)
-sudo install -d /etc/apt/keyrings
-curl -fsSL https://wowyoucanreallydance.github.io/jump-rs/apt/jump-rs.asc -o /etc/apt/keyrings/jump-rs.asc
-echo "deb [signed-by=/etc/apt/keyrings/jump-rs.asc] https://wowyoucanreallydance.github.io/jump-rs/apt stable main" | sudo tee /etc/apt/sources.list.d/jump-rs.list
-sudo apt-get update && sudo apt-get install jump-rs
+# MacPorts (macOS)
+sudo port install jump-rs
 
-# DNF (RHEL / Fedora)
-sudo curl -fsSL https://wowyoucanreallydance.github.io/jump-rs/rpm/jump-rs.repo -o /etc/yum.repos.d/jump-rs.repo
-sudo dnf install jump-rs
+# Nix / NixOS
+nix profile install nixpkgs#jump-rs
 ```
 
-A MacPorts binary `Portfile` is also published to the project's `gh-pages` ports tree (`ports/sysutils/jump-rs/Portfile`).
+Homebrew core, Scoop Main, MacPorts and nixpkgs packages are maintained in the upstream repositories; if one of the commands is not available yet, use Cargo or the prebuilt binaries above. Debian / Ubuntu and Fedora / RHEL packages (`.deb` / `.rpm`) are attached to each GitHub Release.
 
 ### Docker
 
@@ -160,7 +154,7 @@ Project layout: `src/` (CLI, commands, store, config, i18n, shell init), `locale
 
 - Versioning is SemVer. Pre-release tags are `vX.Y.Z-dev`, `vX.Y.Z-alpha`, `vX.Y.Z-beta`, `vX.Y.Z-rc` (no numeric suffix); stable tags are `vX.Y.Z`.
 - Pre-release tags (pushed on `dev`) only publish GitHub Release assets (the 6 platform archives + `SHA256SUMS`).
-- Stable tags (pushed on the `dev → main` merge commit) additionally build and test package bodies (`.deb`, `.rpm`, Arch, Homebrew, Scoop, winget, Docker, MacPorts) and publish them to the package registries.
+- Stable tags (pushed on the `dev → main` merge commit) additionally build and test `.deb` / `.rpm` packages, the AUR `PKGBUILD`, the winget manifest and the Docker image, then publish to crates.io, ghcr.io, winget (PR) and AUR (when configured); `.deb` / `.rpm` are attached to the GitHub Release.
 
 ## License
 

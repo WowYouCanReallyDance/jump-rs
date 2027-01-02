@@ -1,6 +1,6 @@
 name: Verify release
 
-# 手动复验已发布产物与各仓库安装冒烟（用于 release 流程中 verify job 被跳过或失败后的补验）。
+# 手动复验已发布产物与官方渠道安装冒烟（用于 release 流程中 verify job 被跳过或失败后的补验）。
 on:
   workflow_dispatch:
     inputs:
@@ -71,58 +71,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-      - name: Wait for GitHub Pages
-        run: |
-          for _ in $(seq 1 30); do
-            if curl -fsSL https://wowyoucanreallydance.github.io/jump-rs/apt/jump-rs.asc >/dev/null 2>&1; then
-              exit 0
-            fi
-            sleep 10
-          done
-          echo "::error::GitHub Pages 未就绪"
-          exit 1
-      - name: Verify apt / dnf / macports repos
-        env:
-          VERSION: ${{ inputs.version }}
-        run: |
-          run_container() {
-            local title="$1" image="$2" script="$3"
-            local out rc=0
-            out="$(docker run --rm -v "$PWD/scripts:/scripts:ro" "$image" bash -c "$script" 2>&1)" || rc=$?
-            if [[ $rc -ne 0 ]]; then
-              echo "::error title=${title} (exit $rc)::$(printf '%s' "$out" | tr '\n' ' ' | cut -c1-900)"
-              echo "$out" >&2
-              exit "$rc"
-            fi
-            echo "$out"
-          }
-          run_container "apt repo install" ubuntu:24.04 '
-            set -euo pipefail
-            export DEBIAN_FRONTEND=noninteractive
-            apt-get update -qq
-            apt-get install -y -qq ca-certificates curl gnupg
-            install -d /etc/apt/keyrings
-            curl -fsSL https://wowyoucanreallydance.github.io/jump-rs/apt/jump-rs.asc -o /etc/apt/keyrings/jump-rs.asc
-            echo "deb [signed-by=/etc/apt/keyrings/jump-rs.asc] https://wowyoucanreallydance.github.io/jump-rs/apt stable main" > /etc/apt/sources.list.d/jump-rs.list
-            apt-get update -qq
-            apt-get install -y -qq jump-rs
-            bash /scripts/smoke-test.sh /usr/bin/jump-rs
-          '
-          run_container "dnf repo install" rockylinux:9 '
-            set -euo pipefail
-            dnf install -y -q ca-certificates || true
-            if ! command -v curl >/dev/null; then
-              dnf install -y -q curl-minimal || dnf install -y -q curl
-            fi
-            curl -fsSL https://wowyoucanreallydance.github.io/jump-rs/rpm/jump-rs.repo -o /etc/yum.repos.d/jump-rs.repo
-            dnf install -y -q jump-rs
-            bash /scripts/smoke-test.sh /usr/bin/jump-rs
-          '
-          portfile="$(curl -fsSL https://wowyoucanreallydance.github.io/jump-rs/ports/sysutils/jump-rs/Portfile)"
-          if ! grep -Eq "^version[[:space:]]+${VERSION}" <<< "$portfile"; then
-            echo "::error title=macports Portfile version mismatch::$(printf '%s' "$portfile" | tr '\n' ' ' | cut -c1-300)"
-            exit 1
-          fi
       - name: Verify GHCR image
         env:
           VERSION: ${{ inputs.version }}
