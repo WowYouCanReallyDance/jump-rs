@@ -4,6 +4,9 @@
 #              REPO_GPG_PRIVATE_KEY, REPO_GPG_PASSPHRASE, GITHUB_TOKEN
 set -euo pipefail
 
+# 失败时输出注解（含行号、退出码与命令），便于在无法查看原始日志时定位
+trap 'rc=$?; echo "::error title=publish-gh-pages failed (line $LINENO, exit $rc)::command: $BASH_COMMAND" >&2' ERR
+
 : "${REPO:?}" "${TAG:?}" "${VERSION:?}" "${DEBS_DIR:?}" "${RPMS_DIR:?}" "${PORTFILE:?}"
 : "${REPO_GPG_PRIVATE_KEY:?}" "${REPO_GPG_PASSPHRASE:?}" "${GITHUB_TOKEN:?}"
 
@@ -11,6 +14,7 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
 # ---------- 导入 GPG 密钥并预设口令（供 reprepro / gpg 免交互签名） ----------
+echo "==> importing GPG key"
 export GNUPGHOME="$work/gnupg"
 mkdir -p "$GNUPGHOME"
 chmod 700 "$GNUPGHOME"
@@ -21,19 +25,27 @@ EOF
 gpgconf --kill gpg-agent >/dev/null 2>&1 || true
 gpg --batch --import <<< "$REPO_GPG_PRIVATE_KEY"
 gpgconf --launch gpg-agent
-preset_bin="$(command -v gpg-preset-passphrase || echo /usr/lib/gnupg/gpg-preset-passphrase)"
+preset_bin="$(command -v gpg-preset-passphrase || true)"
+if [[ -z "$preset_bin" ]]; then
+  preset_bin="$(find /usr/lib/gnupg /usr/libexec/gnupg -maxdepth 1 -name gpg-preset-passphrase 2>/dev/null | head -1 || true)"
+fi
+if [[ -z "$preset_bin" ]]; then
+  echo "::error::未找到 gpg-preset-passphrase（请安装 gnupg 完整组件）" >&2
+  exit 1
+fi
 while read -r keygrip; do
   [[ -n "$keygrip" ]] || continue
   printf '%s' "$REPO_GPG_PASSPHRASE" | "$preset_bin" --preset "$keygrip"
 done < <(gpg --batch --with-keygrip --list-secret-keys | awk -F'= ' '/Keygrip =/{print $2}')
-key_id="$(gpg --batch --list-secret-keys --with-colons | awk -F: '$1=="sec"{print $5; exit}')"
+key_id="$(gpg --batch --list-secret-keys --with-colons | awk -F: '$1=="fpr"{print $10; exit}')"
 if [[ -z "$key_id" ]]; then
-  echo "::error::无法解析 GPG 密钥 ID" >&2
+  echo "::error::无法解析 GPG 密钥指纹" >&2
   exit 1
 fi
 gpg --batch --armor --export "$key_id" > "$work/REPO-GPG-KEY.asc"
 
 # ---------- 检出 gh-pages ----------
+echo "==> fetching gh-pages"
 site="$work/site"
 git init -q "$site"
 git -C "$site" remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${REPO}.git"
@@ -46,6 +58,7 @@ fi
 pages_url="https://$(printf '%s' "${REPO%%/*}" | tr '[:upper:]' '[:lower:]').github.io/${REPO##*/}"
 
 # ---------- apt 源（reprepro） ----------
+echo "==> updating apt repository (reprepro)"
 apt_dir="$site/apt"
 mkdir -p "$apt_dir/conf"
 cat > "$apt_dir/conf/distributions" <<EOF
@@ -64,6 +77,7 @@ done
 cp "$work/REPO-GPG-KEY.asc" "$apt_dir/jump-rs.asc"
 
 # ---------- dnf 源（createrepo_c + 签名 repomd.xml） ----------
+echo "==> updating dnf repository (createrepo_c)"
 rpm_dir="$site/rpm"
 mkdir -p "$rpm_dir"
 cp "$RPMS_DIR"/*.rpm "$rpm_dir/"
@@ -82,10 +96,12 @@ gpgkey=${pages_url}/rpm/RPM-GPG-KEY-jump-rs
 EOF
 
 # ---------- MacPorts 自建 ports tree ----------
+echo "==> updating MacPorts ports tree"
 mkdir -p "$site/ports/sysutils/jump-rs"
 cp "$PORTFILE" "$site/ports/sysutils/jump-rs/Portfile"
 
 # ---------- 提交并推送 ----------
+echo "==> committing and pushing gh-pages"
 cd "$site"
 git add -A
 if git diff --cached --quiet; then
