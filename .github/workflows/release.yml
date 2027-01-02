@@ -820,6 +820,7 @@ jobs:
       - name: brew tap + install smoke
         run: |
           brew tap WowYouCanReallyDance/jump-rs
+          brew trust WowYouCanReallyDance/jump-rs
           brew install jump-rs
           bash scripts/smoke-test.sh "$(command -v jump-rs)"
 
