@@ -82,8 +82,13 @@ gpg --batch --armor --export "$key_id" > "$work/REPO-GPG-KEY.asc"
 # ---------- 检出 gh-pages ----------
 echo "==> fetching gh-pages"
 site="$work/site"
-# 显式指定 sha1 对象格式：GitHub 仅支持 sha1，避免 runner 上的 git 配置导致 sha256 仓库无法拉取/推送
-git init -q --object-format=sha1 "$site"
+# 与远端仓库使用相同的对象格式（仓库可能是 sha1 或 sha256，例如本仓库为 sha256），否则拉取/推送会报算法不匹配
+object_format="$(git config --get extensions.objectFormat 2>/dev/null || true)"
+if [[ -n "$object_format" ]]; then
+  git init -q --object-format="$object_format" "$site"
+else
+  git init -q "$site"
+fi
 git -C "$site" remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${REPO}.git"
 if fetch_out="$(git -C "$site" fetch -q origin gh-pages 2>&1)"; then
   git -C "$site" checkout -q -B gh-pages FETCH_HEAD
