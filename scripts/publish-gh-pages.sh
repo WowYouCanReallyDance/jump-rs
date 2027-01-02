@@ -51,7 +51,8 @@ if [[ -z "$preset_bin" ]]; then
 fi
 # 去掉 secret 可能携带的尾部换行（例如通过 echo 管道写入），否则缓存的 passphrase 不匹配
 passphrase="$(printf '%s' "$REPO_GPG_PASSPHRASE" | tr -d '\r\n')"
-keygrips="$(gpg --batch --with-keygrip --list-secret-keys | awk -F'= ' '/Keygrip =/{print $2}')"
+# 从机器可读的 --with-colons 输出取 keygrip（grp 记录第 10 列）
+keygrips="$(gpg --batch --with-colons --with-keygrip --list-secret-keys | awk -F: '$1=="grp"{print $10}')"
 if [[ -z "$keygrips" ]]; then
   echo "::error title=publish-gh-pages::未解析到 GPG keygrip（私钥导入格式异常？）" >&2
   exit 1
@@ -63,7 +64,12 @@ done <<< "$keygrips"
 # 自检：确认口令已缓存且可免交互签名（否则 reprepro 的 gpgme 签名会失败）
 echo "sign-test" > "$work/sign-test.txt"
 if ! sign_err="$(gpg --batch --yes --detach-sign --output "$work/sign-test.sig" "$work/sign-test.txt" 2>&1)"; then
-  echo "::error title=GPG preset self-test failed::$(printf '%s' "$sign_err" | tr '\n' ' ' | cut -c1-500)" >&2
+  # 诊断：用 loopback 直接传口令，区分“口令错误”与“preset 未生效”
+  if lb_err="$(printf '%s' "$passphrase" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --detach-sign --output "$work/sign-test-lb.sig" "$work/sign-test.txt" 2>&1)"; then
+    echo "::error title=GPG preset not effective (loopback sign OK)::preset 未生效但口令正确；keygrips=$(printf '%s' "$keygrips" | tr '\n' ',')" >&2
+  else
+    echo "::error title=GPG passphrase rejected::$(printf '%s' "$lb_err" | tr '\n' ' ' | cut -c1-500)" >&2
+  fi
   exit 1
 fi
 key_id="$(gpg --batch --list-secret-keys --with-colons | awk -F: '$1=="fpr"{print $10; exit}')"
