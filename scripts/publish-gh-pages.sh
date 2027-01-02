@@ -49,10 +49,23 @@ if [[ -z "$preset_bin" ]]; then
   echo "::error::未找到 gpg-preset-passphrase（请安装 gnupg 完整组件）" >&2
   exit 1
 fi
+# 去掉 secret 可能携带的尾部换行（例如通过 echo 管道写入），否则缓存的 passphrase 不匹配
+passphrase="$(printf '%s' "$REPO_GPG_PASSPHRASE" | tr -d '\r\n')"
+keygrips="$(gpg --batch --with-keygrip --list-secret-keys | awk -F'= ' '/Keygrip =/{print $2}')"
+if [[ -z "$keygrips" ]]; then
+  echo "::error title=publish-gh-pages::未解析到 GPG keygrip（私钥导入格式异常？）" >&2
+  exit 1
+fi
 while read -r keygrip; do
   [[ -n "$keygrip" ]] || continue
-  printf '%s' "$REPO_GPG_PASSPHRASE" | "$preset_bin" --preset "$keygrip"
-done < <(gpg --batch --with-keygrip --list-secret-keys | awk -F'= ' '/Keygrip =/{print $2}')
+  printf '%s' "$passphrase" | "$preset_bin" --preset "$keygrip"
+done <<< "$keygrips"
+# 自检：确认口令已缓存且可免交互签名（否则 reprepro 的 gpgme 签名会失败）
+echo "sign-test" > "$work/sign-test.txt"
+if ! sign_err="$(gpg --batch --yes --detach-sign --output "$work/sign-test.sig" "$work/sign-test.txt" 2>&1)"; then
+  echo "::error title=GPG preset self-test failed::$(printf '%s' "$sign_err" | tr '\n' ' ' | cut -c1-500)" >&2
+  exit 1
+fi
 key_id="$(gpg --batch --list-secret-keys --with-colons | awk -F: '$1=="fpr"{print $10; exit}')"
 if [[ -z "$key_id" ]]; then
   echo "::error::无法解析 GPG 密钥指纹" >&2
