@@ -69,8 +69,8 @@ curl -fsSL https://wowyoucanreallydance.github.io/jump-rs/apt/jump-rs.asc -o /et
 echo "deb [signed-by=/etc/apt/keyrings/jump-rs.asc] https://wowyoucanreallydance.github.io/jump-rs/apt stable main" | sudo tee /etc/apt/sources.list.d/jump-rs.list
 sudo apt-get update && sudo apt-get install jump-rs
 
-# DNF (RHEL / Fedora / openSUSE)
-sudo dnf install https://wowyoucanreallydance.github.io/jump-rs/rpm/jump-rs.repo
+# DNF (RHEL / Fedora)
+sudo curl -fsSL https://wowyoucanreallydance.github.io/jump-rs/rpm/jump-rs.repo -o /etc/yum.repos.d/jump-rs.repo
 sudo dnf install jump-rs
 ```
 
