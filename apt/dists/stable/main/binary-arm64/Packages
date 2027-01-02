@@ -1,0 +1,20 @@
+Package: jump-rs
+Version: 0.1.7
+Architecture: arm64
+Homepage: https://github.com/WowYouCanReallyDance/jump-rs
+Maintainer: WowYouCanReallyDance <58836792+WowYouCanReallyDance@users.noreply.github.com>
+Installed-Size: 2073
+Depends: 
+Priority: optional
+Section: utils
+Filename: pool/main/j/jump-rs/jump-rs_0.1.7_arm64.deb
+Size: 765244
+SHA256: 8b8996ffe2121df7d1286ba95b0003b7f699b91138e4a271761687659ea5c28c
+SHA1: a51e86e618fc95a8f4abd7fc5b52cc59cd542305
+MD5sum: 7d02e47f2c9fb5edc994fb5eca75789c
+Description: Jump to a directory using your mnemonic — automatic `cd`.
+ Jump to a directory using your mnemonic tag: mark directories with tags, then
+ `jump-rs <tag>` (or `jp <tag>`) changes the current shell directory through
+ shell integration (`eval "$(jump-rs init <shell>)"`). Supports fuzzy
+ heat-ordered tab completion, multi-path tags with `tag#N` selection, and i18n.
+

@@ -1,0 +1,7 @@
+Origin: jump-rs
+Label: jump-rs
+Codename: stable
+Architectures: amd64 arm64
+Components: main
+Description: jump-rs APT repository
+SignWith: 188FE23A8DE9A56AB5ADA13EABB70116ECCD3C5F

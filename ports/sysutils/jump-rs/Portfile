@@ -1,0 +1,28 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+
+name                jump-rs
+version             0.1.7
+categories          sysutils
+maintainers         {users.noreply.github.com:58836792+WowYouCanReallyDance @WowYouCanReallyDance} openmaintainer
+description         Jump to a directory using your mnemonic tag
+long_description    jump-rs marks directories with mnemonic tags and jumps to them via shell integration (jump-rs / jp wrapper functions).
+homepage            https://github.com/WowYouCanReallyDance/jump-rs
+license             MIT OR Apache-2.0
+supported_archs     arm64 x86_64
+
+if {${configure.build_arch} eq "arm64"} {
+    distfiles       https://github.com/WowYouCanReallyDance/jump-rs/releases/download/v0.1.7/jump-rs-v0.1.7-macos-arm64.tar.gz
+    checksums       sha256 8b6041c68c8c20d8b2172bcbf06a13eb7088c091ff1716266f618c6c3d07f4fa
+} else {
+    distfiles       https://github.com/WowYouCanReallyDance/jump-rs/releases/download/v0.1.7/jump-rs-v0.1.7-macos-amd64.tar.gz
+    checksums       sha256 933d872334a585fb10d52913922c33d1387ad77c1c0f687153f84214be3bdb6c
+}
+
+use_configure       no
+build {}
+
+destroot {
+    xinstall -m 0755 ${worksrcpath}/jump-rs ${destroot}${prefix}/bin/jump-rs
+}
