@@ -50,11 +50,9 @@ cargo binstall jump-rs
 
 ```sh
 # Homebrew（macOS / Linux）
-brew tap WowYouCanReallyDance/jump-rs
 brew install jump-rs
 
 # Scoop（Windows）
-scoop bucket add jump-rs https://github.com/WowYouCanReallyDance/scoop-jump-rs
 scoop install jump-rs
 
 # winget（Windows）
@@ -63,18 +61,14 @@ winget install --id WowYouCanReallyDance.JumpRs --exact
 # AUR（Arch Linux）
 yay -S jump-rs-bin
 
-# APT（Debian / Ubuntu）
-sudo install -d /etc/apt/keyrings
-curl -fsSL https://wowyoucanreallydance.github.io/jump-rs/apt/jump-rs.asc -o /etc/apt/keyrings/jump-rs.asc
-echo "deb [signed-by=/etc/apt/keyrings/jump-rs.asc] https://wowyoucanreallydance.github.io/jump-rs/apt stable main" | sudo tee /etc/apt/sources.list.d/jump-rs.list
-sudo apt-get update && sudo apt-get install jump-rs
+# MacPorts（macOS）
+sudo port install jump-rs
 
-# DNF（RHEL / Fedora）
-sudo curl -fsSL https://wowyoucanreallydance.github.io/jump-rs/rpm/jump-rs.repo -o /etc/yum.repos.d/jump-rs.repo
-sudo dnf install jump-rs
+# Nix / NixOS
+nix profile install nixpkgs#jump-rs
 ```
 
-MacPorts 的 binary `Portfile` 也会发布到项目 `gh-pages` 的 ports tree（`ports/sysutils/jump-rs/Portfile`）。
+Homebrew core、Scoop Main、MacPorts、nixpkgs 的包由上游仓库维护；若上述命令暂不可用，请使用 Cargo 或前面的预编译二进制。Debian / Ubuntu 与 Fedora / RHEL 的 `.deb` / `.rpm` 包附在每次 GitHub Release 的资产中。
 
 ### Docker
 
@@ -160,7 +154,7 @@ cargo fmt --all -- --check
 
 - 版本号严格遵循 SemVer。预发布 tag 为 `vX.Y.Z-dev`、`vX.Y.Z-alpha`、`vX.Y.Z-beta`、`vX.Y.Z-rc`（后缀不带编号）；正式 tag 为 `vX.Y.Z`。
 - 预发布 tag（打在 `dev` 分支上）仅发布 GitHub Release 资产（6 平台归档 + `SHA256SUMS`）。
-- 正式 tag（打在 `dev → main` 的 merge commit 上）还会构建并测试各渠道包体（`.deb`、`.rpm`、Arch、Homebrew、Scoop、winget、Docker、MacPorts），并自动发布到各包管理器仓库。
+- 正式 tag（打在 `dev → main` 的 merge commit 上）还会构建并测试 `.deb` / `.rpm` 包、AUR `PKGBUILD`、winget 清单与 Docker 镜像，并发布到 crates.io、ghcr.io、winget（提 PR）与 AUR（配置后）；`.deb` / `.rpm` 附加到 GitHub Release 资产。
 
 ## 许可证
 
